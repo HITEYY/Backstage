@@ -18,24 +18,80 @@ enum Updates {
     }
 }
 
+struct ReleaseRowState: Equatable {
+    var release: SuiteRelease?
+    var receipt: ReleaseInstall.Receipt?
+    var occupied = false
+
+    var canUpdate: Bool {
+        guard let release, let receipt else { return false }
+        return release.isNewer(than: receipt.version)
+    }
+}
+
 struct Releases: View {
     let entries: [Entry]
+    @Environment(Portal.self) private var portal
     @State private var refreshID = 0
+    @State private var states: [String: ReleaseRowState] = [:]
+    @State private var confirmBatch = false
+    @State private var batchRunning = false
+    @State private var batchMessage = ""
+
+    private var updatableTargets: [(Entry, SuiteRelease, ReleaseInstall.Receipt)] {
+        entries.compactMap { entry in
+            guard !portal.busy.contains(entry.id),
+                  let state = states[entry.id],
+                  state.canUpdate,
+                  let release = state.release,
+                  let receipt = state.receipt else { return nil }
+            return (entry, release, receipt)
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
                 Text("앱 업데이트").font(.largeTitle.bold())
                 Spacer()
-                Button("릴리스 확인", systemImage: "arrow.clockwise") { refreshID += 1 }
+                let targets = updatableTargets
+                if !targets.isEmpty {
+                    Text("업데이트 가능 \(targets.count)개")
+                        .font(.callout.weight(.medium))
+                        .foregroundStyle(.blue)
+                }
+                if targets.count >= 2 || batchRunning {
+                    Button(batchRunning ? "업데이트 중…" : "일괄 업데이트…", systemImage: "square.and.arrow.down.on.square") {
+                        confirmBatch = true
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(batchRunning)
+                }
+                Button("릴리스 확인", systemImage: "arrow.clockwise") {
+                    batchMessage = ""
+                    refreshID += 1
+                }.disabled(batchRunning)
             }
             Text("로그인된 GitHub CLI로 비공개 릴리스를 확인합니다. 배포본은 ~/Applications에 설치하며, 프로젝트에서 실행한 Backstage는 개발 빌드를 먼저 엽니다.")
                 .foregroundStyle(.secondary)
+            if !batchMessage.isEmpty {
+                Text(batchMessage).font(.callout).textSelection(.enabled)
+            }
             ForEach(entries) { entry in
                 Divider()
-                ReleaseRow(entry: entry, refreshID: refreshID)
+                ReleaseRow(entry: entry, refreshID: refreshID) { state in
+                    states[entry.id] = state
+                }
             }
         }.padding(22).panel()
+        .alert("일괄 업데이트", isPresented: $confirmBatch) {
+            let targets = updatableTargets
+            Button("\(targets.count)개 업데이트") { runBatch(targets) }
+            Button("취소", role: .cancel) {}
+        } message: {
+            let list = updatableTargets.map { "\($0.0.id) \($0.2.version) → \($0.1.version)" }.joined(separator: "\n")
+            Text("관리 중인 배포본만 순서대로 업데이트합니다.\n\(list)\n\n실행 중인 앱이 있으면 해당 앱은 건너뛰고 나머지를 계속 진행합니다.")
+        }
         HStack {
             Text("Backstage " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"))
                 .font(.headline)
@@ -47,11 +103,48 @@ struct Releases: View {
             }
         }.padding(20).panel()
     }
+
+    private func runBatch(_ targets: [(Entry, SuiteRelease, ReleaseInstall.Receipt)]) {
+        guard !batchRunning, !targets.isEmpty else { return }
+        batchRunning = true
+        batchMessage = "일괄 업데이트 준비 중…"
+        Task {
+            defer { batchRunning = false }
+            var done: [String] = []
+            var failed: [String] = []
+            for (index, item) in targets.enumerated() {
+                let (entry, release, old) = item
+                let copy = ReleaseInstall(product: entry.product)
+                guard portal.busy.insert(entry.id).inserted else {
+                    failed.append("\(entry.id): 다른 작업 진행 중")
+                    continue
+                }
+                batchMessage = "(\(index + 1)/\(targets.count)) \(entry.id) \(release.version) 업데이트 중…"
+                defer { portal.busy.remove(entry.id) }
+                do {
+                    let saved = try await Task.detached { try copy.install(release, replacing: old) }.value
+                    UserDefaults.standard.set(try JSONEncoder().encode(saved), forKey: copy.key)
+                    states[entry.id] = ReleaseRowState(release: release, receipt: saved, occupied: true)
+                    done.append(entry.id)
+                } catch {
+                    failed.append("\(entry.id): \(error.localizedDescription)")
+                }
+            }
+            await portal.refresh()
+            if failed.isEmpty {
+                batchMessage = "일괄 업데이트 완료 (\(done.count)개)"
+            } else {
+                batchMessage = "완료 \(done.count)개 · 실패 \(failed.count)개\n" + failed.joined(separator: "\n")
+                portal.problem = batchMessage
+            }
+        }
+    }
 }
 
 private struct ReleaseRow: View {
     let entry: Entry
     let refreshID: Int
+    var onStateChange: (ReleaseRowState) -> Void = { _ in }
     @Environment(Portal.self) private var portal
     @State private var release: SuiteRelease?
     @State private var receipt: ReleaseInstall.Receipt?
@@ -81,11 +174,16 @@ private struct ReleaseRow: View {
         }
     }
 
+    private func reportState() {
+        onStateChange(ReleaseRowState(release: release, receipt: receipt, occupied: occupied))
+    }
+
     private func readReceipt() {
         occupied = FileManager.default.fileExists(atPath: manager.target.path)
         receipt = occupied ? UserDefaults.standard.data(forKey: manager.key).flatMap {
             try? JSONDecoder().decode(ReleaseInstall.Receipt.self, from: $0)
         } : nil
+        reportState()
     }
 
     private var summary: String {
@@ -134,6 +232,7 @@ private struct ReleaseRow: View {
                 guard !Task.isCancelled else { return }
                 release = latest
                 status = latest.map { "최신 " + $0.version } ?? "정식 릴리스 없음"
+                reportState()
             } catch {
                 if !Task.isCancelled { status = error.localizedDescription }
             }

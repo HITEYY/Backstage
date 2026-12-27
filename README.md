@@ -1,4 +1,4 @@
-# Backstage 0.7.1
+# Backstage 0.7.2
 
 독립 실행형 Back 앱을 관리하는 한국어 macOS 포털. [개발 계획](docs/Roadmap.md) · [협업 검토](docs/Collaboration.md)
 
@@ -6,14 +6,14 @@
 
 [GitHub Releases](https://github.com/stormixus/Backstage/releases)에서 Apple Silicon용 ZIP을 받아 압축을 풀고 Backstage를 응용 프로그램 폴더로 옮긴다. macOS 14 이상에서 실행한다. 개별 Back 앱은 포함하지 않는다.
 
-**[0.7.1 다운로드](https://github.com/stormixus/Backstage/releases/download/v0.7.1/Backstage-0.7.1-arm64.zip)** · Developer ID 서명과 Apple 공증을 마쳤다. 기존 배포본의 업데이트 화면에서도 새 버전을 확인할 수 있다.
+**[0.7.2 다운로드](https://github.com/stormixus/Backstage/releases/download/v0.7.2/Backstage-0.7.2-arm64.zip)** · Developer ID 서명과 Apple 공증을 마쳤다. 기존 배포본의 업데이트 화면에서도 새 버전을 확인할 수 있다.
 
 - 기존 로컬 빌드에는 피드가 없어 배포본을 처음 한 번 직접 설치해야 한다. 배포본의 업데이트 화면에서 ‘Backstage 업데이트 확인…’을 선택한다. 자동 다운로드는 꺼져 있다.
 - 설정(⌘,)에서 ‘로그인 시 Backstage 실행’을 켠다. 등록된 상태와 마지막으로 macOS에서 로그인 실행 이벤트를 받은 시각이 따로 표시된다. 다른 앱의 로그인 설정은 변경하지 않는다.
 
 ## 개별 앱 배포본 관리
 
-0.7.0부터 업데이트 화면에서 Back 시리즈 9개 앱의 GitHub 릴리스를 조회한다. 각 비공개 저장소에 읽기 권한이 있는 사용자가 [GitHub CLI](https://cli.github.com/)를 설치하고 `gh auth login`으로 github.com에 로그인해야 한다. Backstage는 /opt/homebrew/bin/gh 또는 /usr/local/bin/gh를 사용한다. 계정 접근이 없어도 로컬 앱 관리는 가능하다.
+0.7.0부터 업데이트 화면에서 Back 시리즈 9개 앱의 GitHub 릴리스를 조회한다. 각 비공개 저장소에 읽기 권한이 있는 사용자가 [GitHub CLI](https://cli.github.com/)를 설치하고 `gh auth login`으로 github.com에 로그인해야 한다. Backstage는 /opt/homebrew/bin/gh, /usr/local/bin/gh 및 PATH에 있는 gh 실행 파일을 사용한다. 계정 접근이 없어도 로컬 앱 관리는 가능하다.
 
 - 업데이트 화면을 열거나 ‘릴리스 확인’을 누르면 각 저장소에서 최근 릴리스 30개 중 첫 번째 정식 버전을 확인한다. 태그는 v버전, 첨부 파일은 앱이름-버전-arm64.zip 형식이다.
 - ‘설치’는 ~/Applications에 별도의 배포본을 만든다. 개발 빌드가 표시되어 있어도 배포본을 따로 설치할 수 있다. 실행 중인 사본을 모두 종료하고 대상 경로를 확인한다.

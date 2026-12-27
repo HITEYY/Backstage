@@ -38,6 +38,19 @@ struct RunningDot: View {
     }
 }
 
+struct SourceBadge: View {
+    let label: String
+    var body: some View {
+        let tint: Color = label == "개발본" ? .orange : (label == "배포본" ? .blue : .secondary)
+        Text(label)
+            .font(.caption2.weight(.medium))
+            .foregroundStyle(tint)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(tint.opacity(0.14), in: Capsule())
+    }
+}
+
 struct StateLabel: View {
     let entry: Entry
     var body: some View {

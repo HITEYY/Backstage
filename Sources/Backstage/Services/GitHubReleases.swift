@@ -78,9 +78,22 @@ enum GitHubReleases {
         return data
     }
 
+    static func locateGH(environment: [String: String] = ProcessInfo.processInfo.environment,
+                         isExecutable: (String) -> Bool = FileManager.default.isExecutableFile) -> String? {
+        var candidates = ["/opt/homebrew/bin/gh", "/usr/local/bin/gh"]
+        if let pathEnv = environment["PATH"] {
+            for dir in pathEnv.split(separator: ":") {
+                let path = String(dir)
+                guard path.hasPrefix("/") else { continue }
+                let candidate = URL(fileURLWithPath: path).appending(path: "gh").standardizedFileURL.path
+                if !candidates.contains(candidate) { candidates.append(candidate) }
+            }
+        }
+        return candidates.first(where: isExecutable)
+    }
+
     static func api(_ product: Product, asset: Int? = nil, output: FileHandle? = nil) throws -> Data {
-        guard Product.catalog.contains(product),
-              let gh = ["/opt/homebrew/bin/gh", "/usr/local/bin/gh"].first(where: FileManager.default.isExecutableFile)
+        guard Product.catalog.contains(product), let gh = locateGH()
         else { throw ReleaseError.cli }
         let endpoint = "repos/stormixus/\(product.id)/releases"
         let args = asset.map { [endpoint + "/assets/\($0)", "-H", "Accept: application/octet-stream"] }

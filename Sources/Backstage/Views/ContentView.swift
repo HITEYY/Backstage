@@ -158,7 +158,10 @@ struct ContentView: View {
                         HStack(spacing: 12) {
                             AppIcon(entry: entry, size: 46)
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(entry.id).font(.headline)
+                                HStack(spacing: 6) {
+                                    Text(entry.id).font(.headline)
+                                    if let label = entry.installation?.sourceLabel { SourceBadge(label: label) }
+                                }
                                 Text(entry.product.category).foregroundStyle(.secondary)
                             }
                             Spacer()

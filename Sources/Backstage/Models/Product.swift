@@ -23,6 +23,15 @@ struct Installation: Equatable, Sendable {
     let url: URL
     let version: String
     let build: String
+
+    var sourceLabel: String? {
+        let path = url.standardizedFileURL.path
+        let homeApps = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Applications").standardizedFileURL.path
+        if path.hasPrefix(homeApps + "/") { return "배포본" }
+        if path.hasPrefix("/Applications/") { return "시스템" }
+        if path.contains("/dist/") { return "개발본" }
+        return nil
+    }
 }
 
 enum Status: String, CaseIterable {

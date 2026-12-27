@@ -72,4 +72,28 @@ struct ReleaseTests {
         try install.remove(receipt) { try fm.moveItem(at: $0, to: dir.appending(path: "removed")) }
         #expect(!fm.fileExists(atPath: install.target.path))
     }
+
+    @Test func installationSourceLabels() {
+        let home = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Applications/Clipback.app")
+        #expect(Installation(url: home, version: "1.0.1", build: "1").sourceLabel == "배포본")
+        #expect(Installation(url: URL(fileURLWithPath: "/Applications/Clipback.app"), version: "1.0.1", build: "1").sourceLabel == "시스템")
+        #expect(Installation(url: URL(fileURLWithPath: "/Volumes/MacExt/Projects/Clipback/dist/Clipback.app"), version: "1.0.1", build: "1").sourceLabel == "개발본")
+        #expect(Installation(url: URL(fileURLWithPath: "/tmp/Clipback.app"), version: "1.0.1", build: "1").sourceLabel == nil)
+    }
+
+    @Test func locateGHFallsBackToAbsolutePathEntries() {
+        let hit = GitHubReleases.locateGH(environment: ["PATH": "relative/bin:/custom/bin"], isExecutable: { $0 == "/custom/bin/gh" })
+        #expect(hit == "/custom/bin/gh")
+        let ignored = GitHubReleases.locateGH(environment: ["PATH": "relative/bin"], isExecutable: { $0 == "relative/bin/gh" })
+        #expect(ignored == nil)
+    }
+
+    @Test func releaseRowStateDetectsUpdateEligibility() {
+        let release = SuiteRelease(version: "1.2.0", assetID: 1, digest: digest)
+        let older = ReleaseInstall.Receipt(version: "1.1.0", signature: Data(), inode: 1)
+        let current = ReleaseInstall.Receipt(version: "1.2.0", signature: Data(), inode: 2)
+        #expect(ReleaseRowState(release: release, receipt: older, occupied: true).canUpdate)
+        #expect(!ReleaseRowState(release: release, receipt: current, occupied: true).canUpdate)
+        #expect(!ReleaseRowState(release: release, receipt: nil, occupied: false).canUpdate)
+    }
 }

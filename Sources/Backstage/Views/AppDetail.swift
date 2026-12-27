@@ -34,7 +34,12 @@ struct AppDetail: View {
                 }
                 if let install = entry.installation {
                     Divider()
-                    LabeledContent("선택한 버전", value: "\(install.version) (빌드 \(install.build))")
+                    LabeledContent("선택한 버전") {
+                        HStack(spacing: 8) {
+                            if let label = install.sourceLabel { SourceBadge(label: label) }
+                            Text("\(install.version) (빌드 \(install.build))")
+                        }
+                    }
                     Divider()
                     LabeledContent("선택한 위치") {
                         Text(install.url.path).multilineTextAlignment(.trailing).textSelection(.enabled)
