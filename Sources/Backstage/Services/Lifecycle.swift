@@ -18,8 +18,8 @@ enum Lifecycle {
         guard let id = product.bundleID else { return false }
         if identifier == id { return true }
         guard product.id == "Clipback" else { return false }
-        return url?.path.hasSuffix("/Clipback/Clipback.app") == true ||
-            executable?.path.hasSuffix("/Clipback/Clipback.app/Contents/MacOS/Clipback") == true
+        return url?.path.lowercased().hasSuffix("/clipback/clipback.app") == true ||
+            executable?.path.lowercased().hasSuffix("/clipback/clipback.app/contents/macos/clipback") == true
     }
 
     static func running(_ product: Product) -> [NSRunningApplication] {

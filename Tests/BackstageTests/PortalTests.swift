@@ -53,6 +53,7 @@ struct PortalTests {
         #expect(choices.first?.path == "/Projects/Clipback/dist/Clipback.app")
         #expect(!choices.contains(old))
         #expect(Lifecycle.matches(clip, identifier: nil, url: old))
+        #expect(Lifecycle.matches(clip, identifier: nil, url: URL(fileURLWithPath: "/Projects/clipback/Clipback.app")))
         #expect(Lifecycle.matches(clip, identifier: nil, url: nil, executable: old.appending(path: "Contents/MacOS/Clipback")))
         let backup = URL(fileURLWithPath: "/Projects/Clipback/dist/backups/Clipback.app")
         #expect(!Discovery.candidates(clip, portal: portal, registered: backup).contains(backup))
