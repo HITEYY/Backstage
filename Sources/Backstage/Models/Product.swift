@@ -25,11 +25,17 @@ struct Installation: Equatable, Sendable {
     let build: String
 
     var sourceLabel: String? {
+        let parents = url.standardizedFileURL.pathComponents.dropLast()
+        if parents.last == "dist" { return "개발본" }
+        if parents.count >= 2,
+           ["Development", "local"].contains(parents.last ?? ""),
+           parents.dropLast().last == "dist" {
+            return "개발본"
+        }
         let path = url.standardizedFileURL.path
         let homeApps = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Applications").standardizedFileURL.path
         if path.hasPrefix(homeApps + "/") { return "배포본" }
         if path.hasPrefix("/Applications/") { return "시스템" }
-        if path.contains("/dist/") { return "개발본" }
         return nil
     }
 }

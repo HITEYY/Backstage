@@ -79,7 +79,7 @@ struct Releases: View {
             }
             ForEach(entries) { entry in
                 Divider()
-                ReleaseRow(entry: entry, refreshID: refreshID) { state in
+                ReleaseRow(entry: entry, refreshID: refreshID, batchRunning: batchRunning) { state in
                     states[entry.id] = state
                 }
             }
@@ -144,6 +144,7 @@ struct Releases: View {
 private struct ReleaseRow: View {
     let entry: Entry
     let refreshID: Int
+    var batchRunning = false
     var onStateChange: (ReleaseRowState) -> Void = { _ in }
     @Environment(Portal.self) private var portal
     @State private var release: SuiteRelease?
@@ -214,9 +215,11 @@ private struct ReleaseRow: View {
                 if let release, !occupied || receipt.map({ release.isNewer(than: $0.version) }) == true {
                     Button(receipt == nil ? "설치…" : "업데이트…") { action = .download(release, receipt) }
                         .buttonStyle(.borderedProminent)
+                        .disabled(batchRunning)
                 }
                 if let receipt {
                     Button("제거…", role: .destructive) { action = .remove(receipt) }
+                        .disabled(batchRunning)
                 } else if occupied {
                     Button("Finder") { NSWorkspace.shared.activateFileViewerSelecting([manager.target]) }
                 }

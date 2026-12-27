@@ -78,6 +78,10 @@ struct ReleaseTests {
         #expect(Installation(url: home, version: "1.0.1", build: "1").sourceLabel == "배포본")
         #expect(Installation(url: URL(fileURLWithPath: "/Applications/Clipback.app"), version: "1.0.1", build: "1").sourceLabel == "시스템")
         #expect(Installation(url: URL(fileURLWithPath: "/Volumes/MacExt/Projects/Clipback/dist/Clipback.app"), version: "1.0.1", build: "1").sourceLabel == "개발본")
+        #expect(Installation(url: URL(fileURLWithPath: "/Volumes/MacExt/Projects/Bayback/dist/Development/Bayback.app"), version: "1.1", build: "2").sourceLabel == "개발본")
+        let nestedDist = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Applications/test/dist/Clipback.app")
+        #expect(Installation(url: nestedDist, version: "1.0.1", build: "1").sourceLabel == "개발본")
+        #expect(Installation(url: URL(fileURLWithPath: "/Volumes/dist/archive/Clipback.app"), version: "1.0.1", build: "1").sourceLabel == nil)
         #expect(Installation(url: URL(fileURLWithPath: "/tmp/Clipback.app"), version: "1.0.1", build: "1").sourceLabel == nil)
     }
 
