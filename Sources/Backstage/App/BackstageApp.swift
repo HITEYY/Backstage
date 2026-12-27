@@ -15,7 +15,7 @@ private let menuGlyph: NSImage? = {
 @main
 struct BackstageApp: App {
     @NSApplicationDelegateAdaptor(LaunchObserver.self) private var launchObserver
-    @State private var portal = Portal()
+    private var portal: Portal { launchObserver.portal }
     var body: some Scene {
         Window("Backstage", id: "portal") {
             ContentView(portal: portal)
