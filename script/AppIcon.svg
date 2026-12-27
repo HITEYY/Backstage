@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="-10 -10 120 120">
+<title>Backstage — Solid Line</title>
+<defs><linearGradient id="tile" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#665FE2"/><stop offset="1" stop-color="#514ACF"/></linearGradient></defs>
+<path fill="url(#tile)" d="M34 0H66C78 0 85 1 92 8S100 22 100 34V66C100 78 99 85 92 92S78 100 66 100H34C22 100 15 99 8 92S0 78 0 66V34C0 22 1 15 8 8S22 0 34 0Z"/>
+<path fill="none" stroke="#fff" stroke-width="6.1" stroke-linecap="round" stroke-linejoin="round" d="M20 38 50 21 80 38 50 55Z M32 45 20 52 50 69 80 52 68 45 M32 59 20 66 50 83 80 66 68 59"/>
+</svg>
