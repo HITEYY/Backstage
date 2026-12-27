@@ -49,7 +49,6 @@ struct WorkflowView: View {
                         } else { StateLabel(entry: entry) }
                     }
                 }
-                Text("Notchback은 실행 가능한 빌드가 없어 임시 보관을 지원하지 않습니다.").foregroundStyle(.secondary)
             }
         }
         .alert("클립보드 내용을 바꿀까요?", isPresented: Binding(
@@ -79,7 +78,8 @@ struct WorkflowView: View {
         case "Snapback": "스튜디오 열기"
         case "Clipback": "패널 열기"
         case "Folderback": "파일 선반 열기"
-        default: "아이콘 관리 설정 열기"
+        case "Tuckback": "아이콘 관리 설정 열기"
+        default: "앱 열기"
         }
     }
 

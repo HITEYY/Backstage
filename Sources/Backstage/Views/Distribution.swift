@@ -20,24 +20,155 @@ enum Updates {
 
 struct Releases: View {
     let entries: [Entry]
+    @State private var refreshID = 0
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text("Backstage " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"))
-                .font(.largeTitle.bold())
-            Text("이번 버전의 변경 사항").font(.headline)
-            Text("Apple 공증을 위한 배포 빌드입니다. 설정에서 로그인 항목 등록 상태와 마지막 자동 실행 시각을 따로 확인할 수 있습니다.")
-            Button("Backstage 업데이트 확인…", action: Updates.check).disabled(!Updates.configured)
-            if !Updates.configured {
-                Text("Sparkle 업데이트 피드와 공개키가 설정되지 않은 로컬 빌드입니다.")
-                    .foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                Text("앱 업데이트").font(.largeTitle.bold())
+                Spacer()
+                Button("릴리스 확인", systemImage: "arrow.clockwise") { refreshID += 1 }
             }
-            Divider()
-            Text("개별 앱 버전").font(.title2.bold())
+            Text("로그인된 GitHub CLI로 비공개 릴리스를 확인합니다. 배포본은 ~/Applications에 설치하며, 프로젝트에서 실행한 Backstage는 개발 빌드를 먼저 엽니다.")
+                .foregroundStyle(.secondary)
             ForEach(entries) { entry in
-                LabeledContent(entry.id, value: entry.installation.map { "\($0.version) (빌드 \($0.build))" } ?? entry.status.rawValue)
+                Divider()
+                ReleaseRow(entry: entry, refreshID: refreshID)
             }
-            Text("개별 앱의 배포 피드는 연결되지 않았습니다. 앱 상세에서 로컬 설치 사본을 관리할 수 있습니다.").foregroundStyle(.secondary)
         }.padding(22).panel()
+        HStack {
+            Text("Backstage " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"))
+                .font(.headline)
+            Spacer()
+            if Updates.configured {
+                Button("Backstage 업데이트 확인…", action: Updates.check)
+            } else {
+                Text("로컬 빌드").foregroundStyle(.secondary)
+            }
+        }.padding(20).panel()
+    }
+}
+
+private struct ReleaseRow: View {
+    let entry: Entry
+    let refreshID: Int
+    @Environment(Portal.self) private var portal
+    @State private var release: SuiteRelease?
+    @State private var receipt: ReleaseInstall.Receipt?
+    @State private var status = "확인 중…"
+    @State private var occupied = false
+    @State private var action: Action?
+    @State private var result = ""
+    private var manager: ReleaseInstall { ReleaseInstall(product: entry.product) }
+    private var busy: Bool { portal.busy.contains(entry.id) }
+
+    private enum Action: Identifiable {
+        case download(SuiteRelease, ReleaseInstall.Receipt?)
+        case remove(ReleaseInstall.Receipt)
+        var id: String { label }
+        var label: String {
+            switch self {
+            case .download(_, nil): "설치"
+            case .download: "업데이트"
+            case .remove: "제거"
+            }
+        }
+        var detail: String {
+            switch self {
+            case .download(let release, _): "GitHub에서 \(release.version) 버전을 내려받고 서명과 공증을 확인합니다."
+            case .remove: "배포본만 휴지통으로 옮깁니다. 앱 데이터와 개발 빌드는 유지됩니다."
+            }
+        }
+    }
+
+    private func readReceipt() {
+        occupied = FileManager.default.fileExists(atPath: manager.target.path)
+        receipt = occupied ? UserDefaults.standard.data(forKey: manager.key).flatMap {
+            try? JSONDecoder().decode(ReleaseInstall.Receipt.self, from: $0)
+        } : nil
+    }
+
+    private var summary: String {
+        if let receipt { return "설치 \(receipt.version) · " + status }
+        if occupied { return "기존 사본 보호 중 · " + status }
+        if let current = entry.installation { return "로컬 \(current.version) · " + status }
+        return "미설치 · " + status
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            AppIcon(entry: entry, size: 38)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text(entry.id).font(.headline)
+                    if let url = URL(string: "https://github.com/stormixus/\(entry.id)/releases") {
+                        Link(destination: url) { Image(systemName: "arrow.up.right.square") }
+                            .accessibilityLabel("\(entry.id) GitHub 릴리스")
+                    }
+                }
+                Text(summary).font(.callout).foregroundStyle(.secondary)
+                if !result.isEmpty { Text(result).font(.caption).textSelection(.enabled) }
+            }
+            Spacer()
+            if busy { ProgressView().controlSize(.small) }
+            else {
+                if let release, !occupied || receipt.map({ release.isNewer(than: $0.version) }) == true {
+                    Button(receipt == nil ? "설치…" : "업데이트…") { action = .download(release, receipt) }
+                        .buttonStyle(.borderedProminent)
+                }
+                if let receipt {
+                    Button("제거…", role: .destructive) { action = .remove(receipt) }
+                } else if occupied {
+                    Button("Finder") { NSWorkspace.shared.activateFileViewerSelecting([manager.target]) }
+                }
+            }
+        }
+        .task(id: refreshID) {
+            readReceipt()
+            release = nil
+            status = "확인 중…"
+            let product = entry.product
+            do {
+                let latest = try await Task.detached { try GitHubReleases.latest(product) }.value
+                guard !Task.isCancelled else { return }
+                release = latest
+                status = latest.map { "최신 " + $0.version } ?? "정식 릴리스 없음"
+            } catch {
+                if !Task.isCancelled { status = error.localizedDescription }
+            }
+        }
+        .alert("\(entry.id) \(action?.label ?? "")", isPresented: Binding(
+            get: { action != nil }, set: { if !$0 { action = nil } }
+        ), presenting: action) { selected in
+            Button(selected.label, role: selected.label == "제거" ? .destructive : nil) { perform(selected) }
+            Button("취소", role: .cancel) {}
+        } message: { selected in
+            Text("\(selected.detail)\n\(manager.target.path)\n작업 전에 실행 중인 사본을 모두 종료하세요.")
+        }
+    }
+
+    private func perform(_ selected: Action) {
+        let copy = manager
+        guard portal.busy.insert(copy.product.id).inserted else { return }
+        result = selected.label + " 중…"
+        Task {
+            defer { portal.busy.remove(copy.product.id); readReceipt() }
+            do {
+                switch selected {
+                case .download(let release, let old):
+                    let saved = try await Task.detached { try copy.install(release, replacing: old) }.value
+                    UserDefaults.standard.set(try JSONEncoder().encode(saved), forKey: copy.key)
+                case .remove(let old):
+                    try await Task.detached { try copy.remove(old) }.value
+                    UserDefaults.standard.removeObject(forKey: copy.key)
+                }
+                result = selected.label + " 완료"
+                await portal.refresh()
+            } catch {
+                result = error.localizedDescription
+                portal.problem = copy.product.id + " · " + error.localizedDescription
+            }
+        }
     }
 }
 

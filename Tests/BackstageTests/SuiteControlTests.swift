@@ -90,7 +90,7 @@ struct SuiteControlTests {
         let group = LaunchGroup(name: "  작업  ", members: ["Snapback", "Clipback", "Clipback", "Notchback", "unknown"])
         try portal.saveGroups([group], to: defaults)
         let saved = LaunchGroup.read(from: defaults)
-        #expect(saved.first?.members == ["Clipback", "Snapback"])
+        #expect(saved.first?.members == ["Clipback", "Snapback", "Notchback"])
         #expect(saved.first?.name == "작업")
         #expect(throws: Error.self) { try portal.saveGroups([group, group], to: defaults) }
         #expect(LaunchGroup.read(from: defaults) == saved)

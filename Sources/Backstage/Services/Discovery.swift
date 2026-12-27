@@ -7,7 +7,13 @@ enum Discovery {
         let dist = portal.deletingLastPathComponent()
         let root = dist.deletingLastPathComponent()
         if dist.lastPathComponent == "dist", root.lastPathComponent == "Backstage" {
-            urls.append(root.deletingLastPathComponent().appending(path: "\(product.id)/dist/\(name)"))
+            let builds = root.deletingLastPathComponent().appending(path: "\(product.id)/dist")
+            switch product.id {
+            case "Bayback": urls.append(builds.appending(path: "Development/\(name)"))
+            case "Packback": urls.append(builds.appending(path: "local/\(name)"))
+            default: break
+            }
+            urls.append(builds.appending(path: name))
         }
         urls += [URL(fileURLWithPath: "/Applications").appending(path: name),
                  FileManager.default.homeDirectoryForCurrentUser.appending(path: "Applications/\(name)")]

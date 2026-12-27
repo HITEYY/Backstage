@@ -7,10 +7,26 @@ struct PortalTests {
     @Test func catalogStates() {
         let clip = Product.catalog[0]
         #expect(Entry(product: clip).status == .missing)
-        #expect(Entry(product: Product.catalog[4]).status == .planned)
+        for (name, bundleID) in ["Popback": "app.popback.mac", "Packback": "local.packback.desktop"] {
+            #expect(Product.catalog.first { $0.id == name }?.bundleID == bundleID)
+        }
+        for (name, id) in ["Notchback": "app.notchback.desktop", "Bayback": "com.bayback.desktop",
+                           "Widgetback": "local.widgetback.Widgetback"] {
+            #expect(Product.catalog.first { $0.id == name }?.bundleID == id)
+        }
         #expect(Entry(product: clip, pids: [1]).status == .running)
         #expect(!Lifecycle.matches(clip, identifier: "unrelated", url: URL(fileURLWithPath: "/Applications/Clipback.app")))
         #expect(!Lifecycle.matches(Product.catalog[3], identifier: "fixture", url: nil))
+    }
+
+    @Test func localBuildsTakePriority() throws {
+        let portal = URL(fileURLWithPath: "/Projects/Backstage/dist/Backstage.app")
+        for (name, folder) in ["Bayback": "Development", "Packback": "local"] {
+            let product = try #require(Product.catalog.first { $0.id == name })
+            let paths = Discovery.candidates(product, portal: portal, registered: nil).map { $0.path }
+            let base = "/Projects/\(name)/dist"
+            #expect(paths.prefix(2) == ["\(base)/\(folder)/\(name).app", "\(base)/\(name).app"])
+        }
     }
 
     @Test func preferredCopyAndLegacy() {
@@ -92,7 +108,7 @@ extension PortalTests {
         #expect(Entry.changes(from: [ready], to: [running], excluding: [clip.id]).isEmpty)
         #expect(Entry.changes(from: [ready], to: [running], excluding: []) == ["Clipback 실행 중"])
         #expect(Entry.changes(from: [running], to: [ready], excluding: []) == ["Clipback 종료됨"])
-        #expect(Entry(product: Product.catalog[4]).spokenStatus.contains("빌드가 없습니다"))
+        #expect(Entry(product: Product(id: "Future", bundleID: nil, category: "", summary: "")).spokenStatus.contains("빌드가 없습니다"))
     }
 
     @Test func filteredFocus() {
@@ -108,7 +124,7 @@ extension PortalTests {
 
 extension PortalTests {
     @Test func systemGuidance() {
-        #expect(Product.catalog.compactMap { PermissionGuide.guide(for: $0) }.count == 4)
+        #expect(Product.catalog.compactMap { PermissionGuide.guide(for: $0) }.count == 5)
         #expect(PermissionGuide.guide(for: Product.catalog[1])?.0 == .recording)
         #expect(PermissionGuide.guide(for: Product.catalog[4]) == nil)
         #expect(LoginSettings.description(.requiresApproval) != LoginSettings.description(.enabled))

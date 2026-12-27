@@ -10,6 +10,7 @@ enum PermissionGuide {
         case "Clipback": (.accessibility, "다른 앱에 자동으로 붙여넣을 때 필요합니다. 수동 복사는 권한 없이 사용할 수 있습니다.")
         case "Snapback": (.recording, "화면 캡처와 녹화에 필요합니다. 이미지 파일 편집은 권한 없이 사용할 수 있습니다.")
         case "Folderback": (.accessibility, "Finder 창과 다른 앱의 열기 및 저장 대화상자를 제어할 때 필요합니다.")
+        case "Popback": (.accessibility, "다른 앱에서 선택한 텍스트에 작업 메뉴를 표시할 때 필요합니다.")
         case "Tuckback": (.accessibility, "메뉴 막대 항목을 읽을 때 필요합니다. 화면 녹화 권한은 필요하지 않습니다.")
         default: nil
         }
