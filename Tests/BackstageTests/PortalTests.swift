@@ -29,6 +29,22 @@ struct PortalTests {
         }
     }
 
+    @Test func installedPortalSkipsStaleRegistration() throws {
+        let portal = URL(fileURLWithPath: "/Applications/Backstage.app")
+        let product = try #require(Product.catalog.first { $0.id == "Widgetback" })
+        let backup = URL(fileURLWithPath: "/Projects/Widgetback/.build/export/Widgetback.app")
+        let archive = URL(fileURLWithPath: "/Projects/Widgetback.xcarchive/Products/Applications/Widgetback.app")
+        let active = URL(fileURLWithPath: "/Projects/Widgetback/dist/iCloud/Widgetback.app")
+        let canonical = URL(fileURLWithPath: "/Projects/Widgetback/dist/Widgetback.app")
+        let options = Discovery.candidates(product, portal: portal, registered: backup,
+                                           running: [active], alternatives: [archive, canonical])
+        #expect(options.suffix(2).map(\.path) == [active.path, canonical.path])
+        #expect(!options.contains(backup) && !options.contains(archive))
+        let stopped = Discovery.candidates(product, portal: portal, registered: archive, alternatives: [canonical])
+        #expect(stopped.last?.path == canonical.path)
+        #expect(!stopped.contains(archive))
+    }
+
     @Test func preferredCopyAndLegacy() {
         let clip = Product.catalog[0]
         let portal = URL(fileURLWithPath: "/Projects/Backstage/dist/Backstage.app")

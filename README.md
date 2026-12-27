@@ -1,4 +1,4 @@
-# Backstage 0.7.0
+# Backstage 0.7.1
 
 독립 실행형 Back 앱을 관리하는 한국어 macOS 포털. [개발 계획](docs/Roadmap.md) · [협업 검토](docs/Collaboration.md)
 
@@ -6,7 +6,7 @@
 
 [GitHub Releases](https://github.com/stormixus/Backstage/releases)에서 Apple Silicon용 ZIP을 받아 압축을 풀고 Backstage를 응용 프로그램 폴더로 옮긴다. macOS 14 이상에서 실행한다. 개별 Back 앱은 포함하지 않는다.
 
-**[0.7.0 다운로드](https://github.com/stormixus/Backstage/releases/download/v0.7.0/Backstage-0.7.0-arm64.zip)** · Developer ID 서명과 Apple 공증을 마쳤다. 기존 배포본의 업데이트 화면에서도 새 버전을 확인할 수 있다.
+**[0.7.1 다운로드](https://github.com/stormixus/Backstage/releases/download/v0.7.1/Backstage-0.7.1-arm64.zip)** · Developer ID 서명과 Apple 공증을 마쳤다. 기존 배포본의 업데이트 화면에서도 새 버전을 확인할 수 있다.
 
 - 기존 로컬 빌드에는 피드가 없어 배포본을 처음 한 번 직접 설치해야 한다. 배포본의 업데이트 화면에서 ‘Backstage 업데이트 확인…’을 선택한다. 자동 다운로드는 꺼져 있다.
 - 설정(⌘,)에서 ‘로그인 시 Backstage 실행’을 켠다. 등록된 상태와 마지막으로 macOS에서 로그인 실행 이벤트를 받은 시각이 따로 표시된다. 다른 앱의 로그인 설정은 변경하지 않는다.
@@ -32,7 +32,7 @@ macOS 14 이상, Swift 6 및 최신 macOS SDK가 포함된 Xcode 환경을 권�
 
 홈에서 앱 이름을 누르면 상세 화면으로 이동한다. 모든 앱에서 앱 이름과 기능을 검색하거나 실행 상태를 선택한다. ⌘F로 모든 앱 검색창에 포커스를 옮기고 ⌘R로 즉시 다시 탐색한다. 필터와 버튼의 Tab 이동은 macOS 키보드 탐색 설정을 따른다. 앱 실행과 종료 알림, 포털 활성화, 주기적 조회로 상태를 갱신한다.
 
-Backstage/dist에 있을 때 형제 프로젝트의 dist를 우선한다. 이후 /Applications, ~/Applications, Launch Services 등록 위치 순으로 번들 ID와 실행 파일을 검사한다. Backstage를 다른 곳으로 옮기면 형제 경로 우선 탐색이 적용되지 않는다. 다른 사본이 이미 실행 중이면 중복 실행을 막고 상세 화면에 실행 위치를 표시한다. 종료는 확인 후 해당 PID와 식별자를 재검사하고 정상 종료만 요청한다. 식별자가 다른 구형 Clipback은 직접 종료해야 한다.
+Backstage/dist에 있을 때 형제 프로젝트의 dist를 우선한다. 이후 /Applications, ~/Applications, 실행 중인 단일 사본, Launch Services 등록 위치 순으로 번들 ID와 실행 파일을 검사한다. Backstage를 다른 곳으로 옮기면 형제 경로 우선 탐색이 적용되지 않는다. 다른 사본이 이미 실행 중이면 중복 실행을 막고 상세 화면에 실행 위치를 표시한다. 종료는 확인 후 해당 PID와 식별자를 재검사하고 정상 종료만 요청한다. 식별자가 다른 구형 Clipback은 직접 종료해야 한다.
 
 로컬 Backstage는 Bayback의 dist/Development와 Packback의 dist/local을 각 프로젝트의 dist보다 먼저 확인한다. Notchback, Bayback, Widgetback도 실행과 앱 묶음을 지원한다. 로컬 빌드는 임시 서명이며 배포용 공증을 포함하지 않는다.
 

@@ -92,6 +92,7 @@ private struct ReleaseRow: View {
         if let receipt { return "설치 \(receipt.version) · " + status }
         if occupied { return "기존 사본 보호 중 · " + status }
         if let current = entry.installation { return "로컬 \(current.version) · " + status }
+        if entry.status == .running { return "실행 중 · " + status }
         return "미설치 · " + status
     }
 

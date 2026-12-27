@@ -1,7 +1,8 @@
 import AppKit
 
 enum Discovery {
-    static func candidates(_ product: Product, portal: URL, registered: URL?) -> [URL] {
+    static func candidates(_ product: Product, portal: URL, registered: URL?,
+                           running: [URL] = [], alternatives: [URL] = []) -> [URL] {
         let name = product.id + ".app"
         var urls = [URL]()
         let dist = portal.deletingLastPathComponent()
@@ -17,11 +18,17 @@ enum Discovery {
         }
         urls += [URL(fileURLWithPath: "/Applications").appending(path: name),
                  FileManager.default.homeDirectoryForCurrentUser.appending(path: "Applications/\(name)")]
-        if let registered {
-            let path = registered.resolvingSymlinksInPath()
+        // Launch Services may rank a backup or Xcode staging directory first.
+        let active = running.count == 1 ? running : []
+        let projectBuilds = alternatives.filter {
+            $0.pathComponents.suffix(3).elementsEqual([product.id, "dist", name])
+        }
+        for candidate in active + [registered].compactMap({ $0 }) + projectBuilds {
+            let path = candidate.resolvingSymlinksInPath()
             let parent = path.deletingLastPathComponent()
             if path.lastPathComponent == name,
-               !path.pathComponents.contains(where: { ["backups", ".Trash", ".build"].contains($0) }),
+               !path.pathComponents.contains(where: { ["backups", ".Trash", ".build", "AppTranslocation"].contains($0) || $0.hasSuffix(".xcarchive") || $0.hasPrefix(".backstage-") }),
+               !urls.contains(where: { $0.path == path.path }),
                !(product.id == "Clipback" && parent.lastPathComponent == "Clipback") {
                 urls.append(path)
             }
@@ -45,8 +52,11 @@ enum Discovery {
 
     static func scan(_ product: Product) -> Installation? {
         guard let id = product.bundleID else { return nil }
+        let workspace = NSWorkspace.shared
+        let running = NSRunningApplication.runningApplications(withBundleIdentifier: id).compactMap(\.bundleURL)
         let urls = candidates(product, portal: Bundle.main.bundleURL,
-                              registered: NSWorkspace.shared.urlForApplication(withBundleIdentifier: id))
+                              registered: workspace.urlForApplication(withBundleIdentifier: id),
+                              running: running, alternatives: workspace.urlsForApplications(withBundleIdentifier: id))
         return urls.lazy.compactMap { inspect($0, for: product) }.first
     }
 }
