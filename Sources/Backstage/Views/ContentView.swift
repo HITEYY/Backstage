@@ -45,8 +45,11 @@ struct ContentView: View {
             .padding(24).frame(maxWidth: .infinity)
         }
         .id("\(tab.rawValue)/\(detail ?? "")")
-        .safeAreaInset(edge: .bottom) {
-            if let progress = portal.progress { BatchBar(progress: progress) }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 0) {
+                if let progress = portal.progress { BatchBar(progress: progress) }
+                FooterBar()
+            }
         }
         .toolbar {
             ToolbarItem(placement: .navigation) {
@@ -64,8 +67,22 @@ struct ContentView: View {
                     if !query.isEmpty {
                         Button("검색어 지우기", systemImage: "xmark.circle.fill") { query = "" }
                             .labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.secondary)
+                    } else {
+                        Text("⌘F")
+                            .font(.caption2.monospaced().weight(.medium))
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 2)
+                            .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+                            .accessibilityHidden(true)
                     }
-                }.padding(.horizontal, 10).frame(minWidth: 180, idealWidth: 420, maxWidth: 420).help("앱 검색 (⌘F)")
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .frame(minWidth: 200, idealWidth: 420, maxWidth: 420)
+                .background(.background.secondary.opacity(0.6), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(.quaternary))
+                .help("앱 검색 (⌘F)")
             }
             ToolbarItem(placement: .primaryAction) {
                 SettingsLink { Label("설정", systemImage: "gearshape") }.help("설정 (⌘,)")
@@ -146,5 +163,32 @@ private struct ReleaseAlerts: ViewModifier {
                 let list = targets.map { "\($0.product.id) \($0.receipt.version) → \($0.release.version)" }.joined(separator: "\n")
                 Text("관리 중인 배포본만 순서대로 업데이트합니다.\n\(list)\n\n실행 중인 앱이 있으면 해당 앱은 건너뛰고 나머지를 계속 진행합니다.")
             }
+    }
+}
+
+private struct FooterBar: View {
+    private var version: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Divider()
+            HStack(spacing: 12) {
+                Text("Backstage \(version)").monospacedDigit()
+                Spacer()
+                if Updates.configured {
+                    Button("Backstage 업데이트 확인…", action: Updates.check)
+                        .buttonStyle(.link)
+                } else {
+                    Text("로컬 빌드")
+                }
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 8)
+            .background(.bar)
+        }
     }
 }

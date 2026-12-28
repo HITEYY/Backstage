@@ -41,23 +41,39 @@ struct RunningDot: View {
 struct SourceBadge: View {
     let label: String
     var body: some View {
-        let tint: Color = label == "개발본" ? .orange : (label == "배포본" ? .blue : .secondary)
+        let tint: Color = label == "개발본" ? .orange : (label == "배포본" ? .accentColor : .secondary)
         Text(label)
-            .font(.caption2.weight(.medium))
+            .font(.caption2.weight(.semibold))
             .foregroundStyle(tint)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .background(tint.opacity(0.14), in: Capsule())
+            .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
     }
 }
 
 struct StateLabel: View {
     let entry: Entry
+    var pill = false
+
     var body: some View {
-        HStack(spacing: 7) {
-            if entry.status == .running { RunningDot() }
-            else { Circle().stroke(.tertiary, lineWidth: 1.5).frame(width: 7, height: 7) }
-            Text(entry.status.rawValue).foregroundStyle(.secondary)
+        let running = entry.status == .running
+        let content = HStack(spacing: 5) {
+            if running { RunningDot() }
+            else if !pill { Circle().stroke(.tertiary, lineWidth: 1.5).frame(width: 7, height: 7) }
+            Text(entry.status.rawValue)
+                .font(pill ? .caption2.weight(.semibold) : .body)
+                .foregroundStyle(running && pill ? Color.green : .secondary)
+        }
+        if pill {
+            content
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
+                .background(
+                    running ? Color.green.opacity(0.14) : Color.primary.opacity(0.06),
+                    in: Capsule()
+                )
+        } else {
+            content
         }
     }
 }

@@ -24,14 +24,8 @@ struct AppsView: View {
                                        systemImage: filter == .updates ? "checkmark.circle" : "magnifyingglass")
                     .frame(maxWidth: .infinity)
             }
-            section("설치됨", sections.present)
-            section("미설치", sections.absent)
-            HStack {
-                Text("Backstage " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"))
-                Spacer()
-                if Updates.configured { Button("Backstage 업데이트 확인…", action: Updates.check) }
-                else { Text("로컬 빌드") }
-            }.font(.callout).foregroundStyle(.secondary)
+            section("설치됨", sections.present, installed: true)
+            section("미설치", sections.absent, installed: false)
         }
     }
 
@@ -58,8 +52,13 @@ struct AppsView: View {
         SuiteButtons()
         let count = board.targets(portal.entries, busy: portal.busy).count
         if count > 0 || board.batchRunning {
-            Button(board.batchRunning ? "업데이트 중…" : "모두 업데이트…") { board.confirmBatch = true }
-                .tint(.accentColor).disabled(board.batchRunning)
+            Button {
+                board.confirmBatch = true
+            } label: {
+                Label(board.batchRunning ? "업데이트 중…" : "모두 업데이트…", systemImage: "arrow.up.circle")
+            }
+            .tint(.orange)
+            .disabled(board.batchRunning)
         }
         Button {
             Task { await portal.refresh(); await board.check(portal.entries.map(\.product)) }
@@ -76,15 +75,27 @@ struct AppsView: View {
         }.pickerStyle(.segmented).labelsHidden().fixedSize().help("카드 또는 목록으로 보기")
     }
 
-    @ViewBuilder private func section(_ title: String, _ entries: [Entry]) -> some View {
+    @ViewBuilder private func section(_ title: String, _ entries: [Entry], installed: Bool) -> some View {
         if !entries.isEmpty {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(title).font(.title3.bold())
-                Text("\(entries.count)개").foregroundStyle(.secondary)
+            HStack(alignment: .center, spacing: 8) {
+                Text(title).font(.headline)
+                Text("\(entries.count)개")
+                    .font(.caption.weight(.medium))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 2)
+                    .background(Color.primary.opacity(0.06), in: Capsule())
             }.accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
             if layout == .cards {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 270), spacing: 14)], spacing: 14) {
-                    ForEach(entries) { card($0) }
+                if installed {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 310), spacing: 14)], spacing: 14) {
+                        ForEach(entries) { card($0) }
+                    }
+                } else {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 380), spacing: 14)], spacing: 14) {
+                        ForEach(entries) { absentCard($0) }
+                    }
                 }
             } else {
                 VStack(spacing: 0) {
@@ -108,34 +119,77 @@ struct AppsView: View {
     private func card(_ entry: Entry) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             detailButton(entry) {
-                HStack(spacing: 12) {
-                    AppIcon(entry: entry, size: 60)
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: 6) {
-                            Text(entry.id).font(.headline)
-                            if let label = entry.installation?.sourceLabel { SourceBadge(label: label) }
-                        }.padding(.trailing, 28)
-                        Text(entry.product.category).foregroundStyle(.secondary).lineLimit(1)
-                        HStack {
-                            StateLabel(entry: entry)
-                            Spacer(minLength: 4)
-                            if entry.status == .running { ResourceLabel(entry: entry, style: .inline) }
-                            else if let version = entry.installation?.version { Text("버전 \(version)").foregroundStyle(.secondary) }
-                        }.font(.caption).lineLimit(1)
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .top, spacing: 12) {
+                        AppIcon(entry: entry, size: 42)
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(spacing: 6) {
+                                Text(entry.id).font(.headline).lineLimit(1)
+                                if let label = entry.installation?.sourceLabel { SourceBadge(label: label) }
+                            }
+                            Text(entry.product.category).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                        Spacer(minLength: 4)
+                        StateLabel(entry: entry, pill: true)
                     }
+                    HStack {
+                        if let version = entry.installation?.version {
+                            Text("v\(version)").monospacedDigit().foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 4)
+                        if entry.status == .running {
+                            ResourceLabel(entry: entry, style: .inline)
+                        } else {
+                            Text("대기 중").foregroundStyle(.tertiary)
+                        }
+                    }
+                    .font(.caption)
+                    .lineLimit(1)
                 }
             }
+            Divider()
             HStack(spacing: 8) {
+                releaseButton(entry, wide: false)
+                Spacer(minLength: 4)
                 if entry.status == .running || entry.status == .ready {
-                    AppControl(entry: entry, wide: true).frame(maxWidth: .infinity)
+                    AppControl(entry: entry)
                         .focused(focus, equals: .action(entry.id))
                         .accessibilityFocused(spokenFocus, equals: .action(entry.id))
                 }
-                releaseButton(entry, wide: true)
-            }.controlSize(.large).frame(minHeight: 28)
+                AppMenu(entry: entry, open: open)
+                    .frame(width: 26, height: 26)
+            }
+            .controlSize(.regular)
+            .frame(minHeight: 26)
         }
-        .padding(14).panel()
-        .overlay(alignment: .topTrailing) { AppMenu(entry: entry, open: open).padding(10) }
+        .padding(16)
+        .frame(maxHeight: .infinity, alignment: .top)
+        .panel()
+    }
+
+    private func absentCard(_ entry: Entry) -> some View {
+        HStack(spacing: 12) {
+            detailButton(entry) {
+                HStack(spacing: 12) {
+                    AppIcon(entry: entry, size: 40)
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 6) {
+                            Text(entry.id).font(.headline).lineLimit(1)
+                            StateLabel(entry: entry, pill: true)
+                        }
+                        Text(entry.product.category).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    Spacer(minLength: 8)
+                }
+            }
+            releaseButton(entry, wide: false)
+            AppMenu(entry: entry, open: open)
+                .frame(width: 24, height: 24)
+        }
+        .padding(14)
+        .frame(maxHeight: .infinity)
+        .background(Color.primary.opacity(0.025), in: RoundedRectangle(cornerRadius: BackStyle.panelRadius))
+        .overlay(RoundedRectangle(cornerRadius: BackStyle.panelRadius).stroke(.quaternary))
     }
 
     private func row(_ entry: Entry) -> some View {
@@ -172,10 +226,16 @@ struct AppsView: View {
         if !portal.busy.contains(entry.id), let action = board.download(for: entry.product),
            case .download(let release, let old) = action, old != nil || entry.status == .missing {
             Button { board.request = ReleaseRequest(product: entry.product, action: action) } label: {
-                Text(old == nil ? "설치…" : wide ? "\(release.version)로 업데이트…" : "업데이트…")
-                    .frame(maxWidth: wide ? .infinity : nil).lineLimit(1)
+                if old == nil {
+                    Text("설치…").frame(maxWidth: wide ? .infinity : nil).lineLimit(1)
+                } else {
+                    Label("\(release.version)로 업데이트…", systemImage: "arrow.up")
+                        .font(.caption.weight(.medium))
+                        .lineLimit(1)
+                }
             }
-            .tint(.accentColor).disabled(board.batchRunning)
+            .tint(old == nil ? .accentColor : .orange)
+            .disabled(board.batchRunning)
             .accessibilityLabel("\(entry.id) \(release.version) \(action.label)")
         }
     }
