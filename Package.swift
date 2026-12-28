@@ -1,7 +1,7 @@
 // swift-tools-version: 6.0
 import PackageDescription
 let kit: [Target.Dependency] = ["BackCore", "BackIPC", "BackUI", "BackUpdater"].map { .product(name: $0, package: "BackKit") }
-let package = Package(name: "Backstage", platforms: [.macOS(.v14)],
+let package = Package(name: "Backstage", platforms: [.macOS("27.0")],
     dependencies: [.package(path: "BackKit")], targets: [
         .binaryTarget(name: "Sparkle", path: ".build/Sparkle.zip"),
         .executableTarget(name: "Backstage", dependencies: kit + ["Sparkle"],

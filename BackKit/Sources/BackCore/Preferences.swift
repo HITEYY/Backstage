@@ -5,7 +5,7 @@ public struct Preferences: Codable, Equatable, Sendable {
     public var schema = 1
     public var announce = true
     public var refreshSeconds = 10
-    public var shortcuts = ["⇧⌘V", "⌥⌘J", "⌃⇧⌘4", "⌃⇧⌘5", "⌃⇧⌘3", "⌃⇧⌘6", "⌃⇧⌘2"]
+    public var shortcuts = ["⇧⌘V", "⌥⌘J", "⇧⌘4", "⇧⌘5", "⇧⌘3", "⇧⌘6", "⇧⌘2"]
     public init() {}
 
     public enum Invalid: LocalizedError {

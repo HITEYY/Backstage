@@ -13,7 +13,7 @@ struct Product: Hashable, Identifiable, Sendable {
         Product(id: "Tuckback", bundleID: "local.tuckback.Tuckback", category: "메뉴 막대", summary: "메뉴 막대 아이콘을 정리하고 필요한 항목만 표시합니다."),
         Product(id: "Notchback", bundleID: "app.notchback.desktop", category: "노치", summary: "노치 주변에서 파일을 임시 보관하고 위젯을 확인합니다."),
         Product(id: "Popback", bundleID: "app.popback.mac", category: "텍스트 선택", summary: "텍스트를 선택하면 바로 사용할 수 있는 작업 메뉴를 표시합니다."),
-        Product(id: "Packback", bundleID: "local.packback.desktop", category: "파일 압축", summary: "ALZ·EGG 압축 파일을 만들고 내용을 확인하거나 압축을 풉니다."),
+        Product(id: "Packback", bundleID: "local.packback.desktop", category: "파일 압축", summary: "파일과 폴더를 압축하고, 압축 파일의 내용을 확인한 뒤 풀 수 있습니다."),
         Product(id: "Bayback", bundleID: "com.bayback.desktop", category: "파일 관리", summary: "두 개의 패널에서 폴더를 탐색하고 파일을 복사하거나 이동합니다."),
         Product(id: "Widgetback", bundleID: "local.widgetback.Widgetback", category: "위젯", summary: "메뉴 막대에서 자주 쓰는 위젯을 열고 관리합니다.")
     ]

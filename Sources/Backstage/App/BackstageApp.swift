@@ -1,3 +1,4 @@
+import BackUI
 import BackCore
 import BackIPC
 import SwiftUI
@@ -6,10 +7,7 @@ import SwiftUI
 @MainActor
 private let menuGlyph: NSImage? = {
     let svg = "<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='9 9 82 82'><path fill='none' stroke='black' stroke-width='7' stroke-linecap='round' stroke-linejoin='round' d='M20 38 50 21 80 38 50 55Z M32 45 20 52 50 69 80 52 68 45 M32 59 20 66 50 83 80 66 68 59'/></svg>"
-    let image = NSImage(data: Data(svg.utf8))
-    image?.isTemplate = true
-    image?.accessibilityDescription = "Backstage"
-    return image
+    return BackStyle.menuIcon(svg, name: "Backstage")
 }()
 
 @main

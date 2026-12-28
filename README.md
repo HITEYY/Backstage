@@ -1,12 +1,12 @@
-# Backstage 0.7.2
+# Backstage 0.8.0
 
 독립 실행형 Back 앱을 관리하는 한국어 macOS 포털. [개발 계획](docs/Roadmap.md) · [협업 검토](docs/Collaboration.md)
 
 ## 설치와 업데이트
 
-[GitHub Releases](https://github.com/stormixus/Backstage/releases)에서 Apple Silicon용 ZIP을 받아 압축을 풀고 Backstage를 응용 프로그램 폴더로 옮긴다. macOS 14 이상에서 실행한다. 개별 Back 앱은 포함하지 않는다.
+[GitHub Releases](https://github.com/stormixus/Backstage/releases)에서 Apple Silicon용 ZIP을 받아 압축을 풀고 Backstage를 응용 프로그램 폴더로 옮긴다. macOS 27 이상에서 실행한다. 개별 Back 앱은 포함하지 않는다.
 
-**[0.7.2 다운로드](https://github.com/stormixus/Backstage/releases/download/v0.7.2/Backstage-0.7.2-arm64.zip)** · Developer ID 서명과 Apple 공증을 마쳤다. 기존 배포본의 업데이트 화면에서도 새 버전을 확인할 수 있다.
+**[0.8.0 다운로드](https://github.com/stormixus/Backstage/releases/download/v0.8.0/Backstage-0.8.0-arm64.zip)** · Developer ID 서명과 Apple 공증을 마쳤다. 기존 배포본의 업데이트 화면에서도 새 버전을 확인할 수 있다.
 
 - 기존 로컬 빌드에는 피드가 없어 배포본을 처음 한 번 직접 설치해야 한다. 배포본의 업데이트 화면에서 ‘Backstage 업데이트 확인…’을 선택한다. 자동 다운로드는 꺼져 있다.
 - 설정(⌘,)에서 ‘로그인 시 Backstage 실행’을 켠다. 등록된 상태와 마지막으로 macOS에서 로그인 실행 이벤트를 받은 시각이 따로 표시된다. 다른 앱의 로그인 설정은 변경하지 않는다.
@@ -22,7 +22,7 @@
 
 ## 실행
 
-macOS 14 이상, Swift 6 및 최신 macOS SDK가 포함된 Xcode 환경을 권장한다. 로컬 BackKit 패키지를 사용하며 첫 빌드에서 script/sparkle.sh가 Sparkle 2.11.1을 다운로드하고 체크섬을 확인한다.
+macOS 27 이상, Swift 6 및 최신 macOS SDK가 포함된 Xcode 환경을 권장한다. 로컬 BackKit 패키지를 사용하며 첫 빌드에서 script/sparkle.sh가 Sparkle 2.11.1을 다운로드하고 체크섬을 확인한다.
 
 - Codex Run 또는 `./script/build_and_run.sh --verify`로 로컬 Backstage를 재빌드하고 dist/Backstage.app을 실행한다. 기존에 같은 경로에서 실행 중인 Backstage만 재시작한다.
 - 이미 빌드했다면 `open dist/Backstage.app`으로 연다.
@@ -68,3 +68,9 @@ Backstage/dist에 있을 때 형제 프로젝트의 dist를 우선한다. 이후
 macOS 27.3.1 Apple Silicon에서 릴리스 빌드, 서명 검증, 실행, 다크 모드 홈과 OCR 검색, Clipback 상세 경로를 확인했다. Swift Testing 5개 테스트가 통과했다. 임시 앱으로 연속 요청, 중복 실행 차단, 잘못된 PID 거부, 정상 종료를 확인했다. 실제 제품의 종료 동작과 종료 거부·시간 초과 경로, 이전 macOS 및 라이트 모드는 실기 검증하지 않았다.
 
 접근성 보완 후 홈에서 ⌘F를 눌러 모든 앱 검색창에 입력 포커스가 생기는 것을 확인했다. 접근성 트리에서 목록의 상세 버튼과 실행·종료 버튼을 확인했다. 상태 공지와 필터 행 포커스 복구 규칙은 단위 테스트로 검증했다. 실제 VoiceOver 음성 출력과 전체 키보드 탐색 순서는 확인하지 않았다.
+
+### BackKit 공용 UI 개발
+
+현재 소스에서 빌드한 열 앱은 macOS 27 이상을 요구한다. 이미 배포된 앱의 최소 버전은 해당 릴리즈를 따른다.
+
+Backstage는 로컬 BackKit을 직접 사용한다. 나머지 앱은 독립 빌드를 위해 같은 소스의 사본을 포함한다. 공용 UI는 이 저장소의 BackKit/Sources/BackUI와 BackMenu에서 수정한다. 열 프로젝트가 같은 상위 폴더에 있을 때 `python3 script/sync_backkit.py`로 사본을 갱신하고 `python3 script/sync_backkit.py --check`로 확인한다. 앱별 Vendor/BackKit 사본은 직접 편집하지 않는다. Packback은 vendor/BackKit, Folderback은 Objective-C용 헤더만 사용한다.
