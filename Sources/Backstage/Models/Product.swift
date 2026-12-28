@@ -16,7 +16,8 @@ struct Product: Hashable, Identifiable, Sendable {
         Product(id: "Packback", bundleID: "local.packback.desktop", category: "파일 압축", summary: "파일과 폴더를 압축하고, 압축 파일의 내용을 확인한 뒤 풀 수 있습니다."),
         Product(id: "Bayback", bundleID: "com.bayback.desktop", category: "파일 관리", summary: "두 개의 패널에서 폴더를 탐색하고 파일을 복사하거나 이동합니다."),
         Product(id: "Widgetback", bundleID: "local.widgetback.Widgetback", category: "위젯", summary: "메뉴 막대에서 자주 쓰는 위젯을 열고 관리합니다."),
-        Product(id: "Shotback", bundleID: "local.shotback.desktop", category: "화면 유지", summary: "화면과 시스템이 잠들지 않도록 타이머와 안전장치로 제어합니다.")
+        Product(id: "Shotback", bundleID: "local.shotback.desktop", category: "화면 유지", summary: "화면과 시스템이 잠들지 않도록 타이머와 안전장치로 제어합니다."),
+        Product(id: "Soundback", bundleID: "local.soundback.desktop", category: "오디오 제어", summary: "출력·입력 장치, 앱별 볼륨, 샘플레이트와 EQ를 메뉴 막대에서 제어합니다.")
     ]
 }
 
