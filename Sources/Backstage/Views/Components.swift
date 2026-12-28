@@ -64,6 +64,7 @@ struct StateLabel: View {
 
 struct AppControl: View {
     let entry: Entry
+    var wide = false
     @Environment(Portal.self) var portal
     var body: some View {
         if portal.busy.contains(entry.id) {
@@ -71,43 +72,15 @@ struct AppControl: View {
         } else if entry.legacy {
             Text("구버전").foregroundStyle(.secondary)
         } else if entry.status == .ready {
-            Button("실행") { portal.perform(entry) }.buttonStyle(.borderedProminent).frame(minWidth: 62)
+            Button { portal.perform(entry) } label: { label("실행") }.buttonStyle(.borderedProminent).frame(minWidth: 62)
                 .accessibilityLabel("\(entry.id) 실행")
         } else if entry.status == .running {
-            Button("종료") { portal.request(.stop, entry: entry) }
+            Button { portal.request(.stop, entry: entry) } label: { label("종료") }
                 .disabled(!entry.canStop).accessibilityLabel("\(entry.id) 종료")
         } else {
             Text("—").foregroundStyle(.tertiary).accessibilityHidden(true)
         }
     }
-}
 
-struct Overview: View {
-    let entries: [Entry]
-    var body: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Backstage").font(.system(size: 34, weight: .bold, design: .rounded))
-                HStack(spacing: 9) {
-                    RunningDot()
-                    Text("실행 중 \(entries.filter { $0.status == .running }.count)개")
-                    Text("·").opacity(0.6)
-                    Text("설치됨 \(entries.filter { $0.installation != nil }.count)개")
-                    Text("·").opacity(0.6)
-                    Text("전체 \(entries.count)개")
-                }.font(.body.weight(.medium))
-            }
-            Spacer()
-            Image(systemName: "square.3.layers.3d")
-                .font(.system(size: 92, weight: .medium))
-                .symbolRenderingMode(.palette)
-                .foregroundStyle(.white, .cyan, .white.opacity(0.55))
-                .shadow(color: .indigo.opacity(0.6), radius: 12, y: 8)
-                .padding(.trailing, 18).accessibilityHidden(true)
-        }
-        .foregroundStyle(.white).padding(.horizontal, 30).frame(height: 148)
-        .background(LinearGradient(colors: [Color(red: 0.12, green: 0.12, blue: 0.32), .indigo,
-                                            Color(red: 0.27, green: 0.56, blue: 0.98)],
-                                   startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 22))
-    }
+    private func label(_ text: String) -> some View { Text(text).frame(maxWidth: wide ? .infinity : nil) }
 }

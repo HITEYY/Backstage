@@ -14,8 +14,9 @@ struct SuiteButtons: View {
 }
 
 struct ResourceLabel: View {
+    enum Style { case full, stacked, inline }
     let entry: Entry
-    var compact = false
+    var style = Style.full
     @Environment(Portal.self) var portal
 
     var body: some View {
@@ -24,10 +25,15 @@ struct ResourceLabel: View {
             let valid = !entry.legacy && entry.pids.count == 1 && reading?.sample.pid == entry.pids.first
             let cpu = valid ? reading?.percentage.map { String(format: "%.1f%%", $0) } ?? "측정 중" : "—"
             let memory = valid ? reading.map { ByteCountFormatter.string(fromByteCount: Int64(clamping: $0.sample.bytes), countStyle: .memory) } ?? "—" : "—"
-            if compact {
-                VStack(alignment: .trailing, spacing: 3) {
-                    Text("CPU \(cpu)")
-                    Text(memory)
+            if style != .full {
+                Group {
+                    if style == .inline { Text("CPU \(cpu) · \(memory)") }
+                    else {
+                        VStack(alignment: .trailing, spacing: 3) {
+                            Text("CPU \(cpu)")
+                            Text(memory)
+                        }
+                    }
                 }.monospacedDigit().font(.caption).foregroundStyle(.secondary)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(entry.id) CPU \(cpu), 메모리 \(memory)")
