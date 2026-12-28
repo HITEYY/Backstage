@@ -68,20 +68,14 @@ struct ContentView: View {
                         Button("검색어 지우기", systemImage: "xmark.circle.fill") { query = "" }
                             .labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.secondary)
                     } else {
-                        Text("⌘F")
-                            .font(.caption2.monospaced().weight(.medium))
-                            .foregroundStyle(.secondary)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 2)
-                            .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 4, style: .continuous))
-                            .accessibilityHidden(true)
+                        BackSearchHint("⌘F")
                     }
                 }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 4)
                 .frame(minWidth: 200, idealWidth: 420, maxWidth: 420)
-                .background(.background.secondary.opacity(0.6), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(.quaternary))
+                .background(.background.secondary.opacity(0.6), in: RoundedRectangle(cornerRadius: BackStyle.controlRadius, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: BackStyle.controlRadius, style: .continuous).stroke(.quaternary))
                 .help("앱 검색 (⌘F)")
             }
             ToolbarItem(placement: .primaryAction) {
@@ -172,23 +166,15 @@ private struct FooterBar: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            Divider()
-            HStack(spacing: 12) {
-                Text("Backstage \(version)").monospacedDigit()
-                Spacer()
-                if Updates.configured {
-                    Button("Backstage 업데이트 확인…", action: Updates.check)
-                        .buttonStyle(.link)
-                } else {
-                    Text("로컬 빌드")
-                }
+        BackFooterBar {
+            Text("Backstage \(version)").monospacedDigit()
+        } trailing: {
+            if Updates.configured {
+                Button("Backstage 업데이트 확인…", action: Updates.check)
+                    .buttonStyle(.link)
+            } else {
+                Text("로컬 빌드")
             }
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 8)
-            .background(.bar)
         }
     }
 }

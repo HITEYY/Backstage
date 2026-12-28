@@ -77,23 +77,14 @@ struct AppsView: View {
 
     @ViewBuilder private func section(_ title: String, _ entries: [Entry], installed: Bool) -> some View {
         if !entries.isEmpty {
-            HStack(alignment: .center, spacing: 8) {
-                Text(title).font(.headline)
-                Text("\(entries.count)개")
-                    .font(.caption.weight(.medium))
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 2)
-                    .background(Color.primary.opacity(0.06), in: Capsule())
-            }.accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
+            BackSectionHeader(title, count: entries.count)
             if layout == .cards {
                 if installed {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 310), spacing: 14)], spacing: 14) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 310), spacing: BackStyle.gridSpacing)], spacing: BackStyle.gridSpacing) {
                         ForEach(entries) { card($0) }
                     }
                 } else {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 380), spacing: 14)], spacing: 14) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 380), spacing: BackStyle.gridSpacing)], spacing: BackStyle.gridSpacing) {
                         ForEach(entries) { absentCard($0) }
                     }
                 }
@@ -162,9 +153,9 @@ struct AppsView: View {
             .controlSize(.regular)
             .frame(minHeight: 26)
         }
-        .padding(16)
+        .padding(BackStyle.cardPadding)
         .frame(maxHeight: .infinity, alignment: .top)
-        .panel()
+        .backCard()
     }
 
     private func absentCard(_ entry: Entry) -> some View {
@@ -188,8 +179,7 @@ struct AppsView: View {
         }
         .padding(14)
         .frame(maxHeight: .infinity)
-        .background(Color.primary.opacity(0.025), in: RoundedRectangle(cornerRadius: BackStyle.panelRadius))
-        .overlay(RoundedRectangle(cornerRadius: BackStyle.panelRadius).stroke(.quaternary))
+        .backCard(subtle: true)
     }
 
     private func row(_ entry: Entry) -> some View {
