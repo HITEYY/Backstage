@@ -108,10 +108,29 @@ enum GitHubReleases {
 
 struct ReleaseInstall: Sendable {
     let product: Product
-    var applications = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Applications")
-    var isRunning: @Sendable (String) -> Bool = {
-        !NSRunningApplication.runningApplications(withBundleIdentifier: $0).isEmpty
+    let applications: URL
+    let isRunning: @Sendable (String) -> Bool
+
+    init(product: Product, applications: URL? = nil,
+         isRunning: @escaping @Sendable (String) -> Bool = {
+             !NSRunningApplication.runningApplications(withBundleIdentifier: $0).isEmpty
+         }) {
+        self.product = product
+        self.isRunning = isRunning
+        self.applications = applications ?? Self.installDirectory(for: product,
+            user: FileManager.default.homeDirectoryForCurrentUser.appending(path: "Applications"),
+            system: URL(filePath: "/Applications"))
     }
+
+    // Follow a moved bundle. checkTarget still requires its original receipt before any mutation.
+    static func installDirectory(for product: Product, user: URL, system: URL) -> URL {
+        let name = product.id + ".app"
+        let files = FileManager.default
+        if !files.fileExists(atPath: user.appending(path: name).path),
+           files.fileExists(atPath: system.appending(path: name).path) { return system }
+        return user
+    }
+
     var target: URL { applications.appending(path: product.id + ".app") }
     var key: String { "GitHubReceipt." + product.id }
 

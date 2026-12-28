@@ -6,6 +6,22 @@ struct ReleaseTests {
     let product = Product.catalog[0]
     let digest = String(repeating: "a", count: 64)
 
+    @Test func followsMovedBundleWithoutOverwritingUnmanagedCopy() throws {
+        let files = FileManager.default
+        let root = files.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? files.removeItem(at: root) }
+        let user = root.appending(path: "user"), system = root.appending(path: "system")
+        func selected() -> URL { ReleaseInstall.installDirectory(for: product, user: user, system: system) }
+        #expect(selected() == user)
+        let name = product.id + ".app"
+        try files.createDirectory(at: system.appending(path: name), withIntermediateDirectories: true)
+        #expect(selected() == system)
+        let copy = ReleaseInstall(product: product, applications: selected(), isRunning: { _ in false })
+        #expect(throws: ReleaseError.changed) { try copy.checkTarget(nil) }
+        try files.createDirectory(at: user.appending(path: name), withIntermediateDirectories: true)
+        #expect(selected() == user)
+    }
+
     func response(_ name: String, checksum: String? = nil) -> Data {
         Data("""
         [{"tag_name":"v4.0","draft":true,"prerelease":false,"assets":[]},
