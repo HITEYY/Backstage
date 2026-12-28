@@ -113,7 +113,7 @@ struct ContentView: View {
             Button("\(plan.targets.count)개 \(plan.action.rawValue)", role: plan.action == .start ? nil : .destructive) { portal.run(plan) }
             Button("취소", role: .cancel) {}
         } message: { plan in Text(plan.preview) }
-        .modifier(ReleaseAlerts(board: board))
+        .modifier(ReleaseAlerts(board: board, portal: portal))
     }
 
     private func showResults() {
@@ -124,7 +124,7 @@ struct ContentView: View {
 
 private struct ReleaseAlerts: ViewModifier {
     @Bindable var board: ReleaseBoard
-    @Environment(Portal.self) private var portal
+    let portal: Portal
 
     func body(content: Content) -> some View {
         let targets = board.targets(portal.entries, busy: portal.busy)
