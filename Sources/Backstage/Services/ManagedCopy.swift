@@ -13,11 +13,11 @@ struct ManagedCopy: Sendable {
         case path, occupied, invalid, active, unmanaged
         var errorDescription: String? {
             switch self {
-            case .path: "허용된 경로가 아닙니다. 원본 dist와 응용 프로그램 폴더의 링크를 확인하세요."
-            case .occupied: "기존 앱을 덮어쓸 수 없습니다. Finder에서 확인하세요."
-            case .invalid: "번들 또는 서명을 검증할 수 없습니다. 원본을 다시 빌드하세요."
-            case .active: "실행 중인 앱입니다. 먼저 직접 종료하세요."
-            case .unmanaged: "설치 기록과 일치하지 않아 제거할 수 없습니다."
+            case .path: tr("허용된 경로가 아닙니다. 원본 dist와 응용 프로그램 폴더의 링크를 확인하세요.")
+            case .occupied: tr("기존 앱을 덮어쓸 수 없습니다. Finder에서 확인하세요.")
+            case .invalid: tr("번들 또는 서명을 검증할 수 없습니다. 원본을 다시 빌드하세요.")
+            case .active: tr("실행 중인 앱입니다. 먼저 직접 종료하세요.")
+            case .unmanaged: tr("설치 기록과 일치하지 않아 제거할 수 없습니다.")
             }
         }
     }

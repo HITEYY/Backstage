@@ -7,15 +7,15 @@ enum ReleaseAction {
 
     var label: String {
         switch self {
-        case .download(_, nil): "설치"
-        case .download: "업데이트"
-        case .remove: "제거"
+        case .download(_, nil): tr("설치")
+        case .download: tr("업데이트")
+        case .remove: tr("제거")
         }
     }
     var detail: String {
         switch self {
-        case .download(let release, _): "GitHub에서 \(release.version) 버전을 내려받고 서명과 공증을 확인합니다."
-        case .remove: "배포본만 휴지통으로 옮깁니다. 앱 데이터와 개발 빌드는 유지됩니다."
+        case .download(let release, _): tr("GitHub에서 @ 버전을 내려받고 서명과 공증을 확인합니다.", release.version)
+        case .remove: tr("배포본만 휴지통으로 옮깁니다. 앱 데이터와 개발 빌드는 유지됩니다.")
         }
     }
     var destructive: Bool { if case .remove = self { true } else { false } }
@@ -103,7 +103,7 @@ final class ReleaseBoard {
         let copy = ReleaseInstall(product: request.product)
         let id = request.product.id, label = request.action.label
         guard !batchRunning, portal.busy.insert(id).inserted else { return }
-        message = "\(id) \(label) 중…"
+        message = tr("@ @ 중…", id, label)
         Task {
             defer { portal.busy.remove(id); readReceipt(request.product) }
             do {
@@ -116,14 +116,14 @@ final class ReleaseBoard {
                         UserDefaults.standard.removeObject(forKey: copy.key)
                     }
                 }
-                message = "\(id) \(label) 완료"
+                message = tr("@ @ 완료", id, label)
                 await portal.refresh()
             } catch let error as Lifecycle.RestartFailure {
-                message = "\(id) \(label) 완료 · \(error.localizedDescription)"
+                message = tr("@ @ 완료 · @", id, label, error.localizedDescription)
                 portal.problem = message
                 await portal.refresh()
             } catch {
-                message = "\(id) \(label) 실패 · \(error.localizedDescription)"
+                message = tr("@ @ 실패 · @", id, label, error.localizedDescription)
                 portal.problem = message
             }
         }
@@ -144,7 +144,7 @@ final class ReleaseBoard {
     func runBatch(_ targets: [Target], in portal: Portal) {
         guard !batchRunning, !targets.isEmpty else { return }
         batchRunning = true
-        message = "일괄 업데이트 준비 중…"
+        message = tr("일괄 업데이트 준비 중…")
         Task {
             defer { batchRunning = false }
             var done = 0
@@ -154,23 +154,23 @@ final class ReleaseBoard {
                 let id = target.product.id
                 let copy = ReleaseInstall(product: target.product)
                 guard portal.busy.insert(id).inserted else {
-                    failed.append("\(id): 다른 작업 진행 중")
+                    failed.append(tr("@: 다른 작업 진행 중", id))
                     continue
                 }
                 defer { portal.busy.remove(id) }
                 do {
-                    message = "(\(index + 1)/\(targets.count)) \(id) \(target.release.version) 업데이트 중…"
+                    message = tr("(@/@) @ @ 업데이트 중…", index + 1, targets.count, id, target.release.version)
                     try await install(target.release, replacing: target.receipt, with: copy)
                     done += 1
                 } catch let error as Lifecycle.RestartFailure {
                     done += 1
                     unopened.append("\(id): \(error.localizedDescription)")
                 } catch {
-                    failed.append("\(id): 업데이트 실패 (\(error.localizedDescription))")
+                    failed.append(tr("@: 업데이트 실패 (@)", id, error.localizedDescription))
                 }
             }
             await portal.refresh()
-            let count = failed.isEmpty ? "일괄 업데이트 완료 (\(done)개)" : "완료 \(done)개 · 실패 \(failed.count)개"
+            let count = failed.isEmpty ? tr("일괄 업데이트 완료 (@개)", done) : tr("완료 @개 · 실패 @개", done, failed.count)
             message = ([count] + failed + unopened).joined(separator: "\n")
             if !failed.isEmpty || !unopened.isEmpty { portal.problem = message }
         }

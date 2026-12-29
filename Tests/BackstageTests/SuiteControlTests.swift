@@ -49,9 +49,9 @@ struct SuiteControlTests {
         }
         #expect(attempts == ["Clipback", "Snapback", "Folderback"])
         #expect(report.failed == 2)
-        #expect(report.text.contains("완료 1개"))
-        #expect(report.text.contains("거부"))
-        #expect(report.text.contains("아직 실행 중"))
+        #expect(report.text.hasPrefix(tr("@ 완료 @개 · 실패 @개 · 제외 @개", tr("종료"), 1, 2, 0)))
+        #expect(report.text.contains(Lifecycle.Failure.refused.localizedDescription))
+        #expect(report.text.contains(Lifecycle.Failure.timeout.localizedDescription))
     }
 
     @Test func restartRequiresExit() async throws {
@@ -170,7 +170,7 @@ extension SuiteControlTests {
         #expect(result.failed == 1)
         #expect(result.cancelled == ["Folderback","Tuckback"])
         #expect(result.retryable == ["Clipback","Folderback","Tuckback"])
-        #expect(result.text.contains("완료 1개"))
+        #expect(result.text.hasPrefix(tr("@ 완료 @개 · 실패 @개 · 제외 @개", tr("실행"), 1, 1, 0)))
     }
 
     @Test func cancellationNeverRetriesTermination() async {

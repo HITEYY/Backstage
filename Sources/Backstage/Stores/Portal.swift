@@ -25,7 +25,7 @@ final class Portal {
 
     func retry(_ record: ActivityRecord) {
         guard !record.report.retryable.isEmpty else { return }
-        request(.start, group: LaunchGroup(name: "미완료 앱", members: record.report.retryable))
+        request(.start, group: LaunchGroup(name: tr("미완료 앱"), members: record.report.retryable))
     }
     private(set) var usage: [String: ProcessUsage] = [:]
 
@@ -55,7 +55,7 @@ final class Portal {
             let plan = SuitePlan.login(group, entries: entries, busy: busy, capture: Lifecycle.capture)
             if !plan.targets.isEmpty { run(plan, attended: false) }
             else if !plan.skipped.isEmpty {
-                problem = (["로그인 시 ‘\(group.name)’ 묶음을 실행하지 못했습니다."] + plan.skipped).joined(separator: "\n")
+                problem = ([tr("로그인 시 ‘@’ 묶음을 실행하지 못했습니다.", group.name)] + plan.skipped).joined(separator: "\n")
             }
         }
     }
@@ -134,10 +134,10 @@ final class Portal {
             if let group { return group.members.contains(item.id) }
             return true
         }
-        let title = entry?.id ?? group?.name ?? "전체 앱"
+        let title = entry?.id ?? group?.name ?? tr("전체 앱")
         let plan = SuitePlan(action: action, title: title, entries: selected, busy: busy, capture: Lifecycle.capture)
         if plan.targets.isEmpty {
-            problem = (["\(action.rawValue)할 대상이 없습니다."] + plan.skipped).joined(separator: "\n")
+            problem = ([tr("@할 대상이 없습니다.", tr(action.rawValue))] + plan.skipped).joined(separator: "\n")
         } else { confirmation = plan }
     }
 
@@ -146,7 +146,7 @@ final class Portal {
         guard progress == nil else { return }
         let ids = Set(plan.targets.map { $0.entry.id })
         guard !ids.isEmpty, busy.isDisjoint(with: ids) else {
-            problem = "이미 처리 중인 앱이 있습니다. 작업이 끝난 후 다시 시도하세요."
+            problem = tr("이미 처리 중인 앱이 있습니다. 작업이 끝난 후 다시 시도하세요.")
             return
         }
         busy.formUnion(ids)
@@ -156,10 +156,10 @@ final class Portal {
             // A request already submitted to macOS cannot be withdrawn.
             let report = await plan.execute(shouldStop: { progress?.stopping == true }) { target, action in
                 progress?.current += 1
-                progress?.item = "\(target.entry.id) \(action.rawValue) 중"
+                progress?.item = tr("@ @ 중", target.entry.id, tr(action.rawValue))
                 try await Lifecycle.apply(target, action: action)
             }
-            let record = ActivityRecord(title: "\(plan.title) · \(plan.action.rawValue)", report: report)
+            let record = ActivityRecord(title: "\(plan.title) · \(tr(plan.action.rawValue))", report: report)
             history.insert(record, at: 0)
             history = Array(history.prefix(20))
             await refresh()

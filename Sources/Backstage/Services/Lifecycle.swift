@@ -6,10 +6,10 @@ enum Lifecycle {
         case changed, refused, timeout, launchTimeout
         var errorDescription: String? {
             switch self {
-            case .changed: "앱 위치 또는 실행 상태가 바뀌었습니다. 새로고침 후 다시 시도하세요."
-            case .refused: "앱이 종료 요청을 거부했습니다. 해당 앱을 확인하세요."
-            case .launchTimeout: "실행 응답이 지연됩니다. 다시 시도하기 전에 실행 상태를 확인하세요."
-            case .timeout: "아직 실행 중입니다. 해당 앱에서 종료 확인이 필요한지 확인하세요."
+            case .changed: tr("앱 위치 또는 실행 상태가 바뀌었습니다. 새로고침 후 다시 시도하세요.")
+            case .refused: tr("앱이 종료 요청을 거부했습니다. 해당 앱을 확인하세요.")
+            case .launchTimeout: tr("실행 응답이 지연됩니다. 다시 시도하기 전에 실행 상태를 확인하세요.")
+            case .timeout: tr("아직 실행 중입니다. 해당 앱에서 종료 확인이 필요한지 확인하세요.")
             }
         }
     }
@@ -171,6 +171,6 @@ enum Lifecycle {
 
     struct RestartFailure: LocalizedError {
         let reason: String
-        var errorDescription: String? { "종료 후 다시 실행하지 못했습니다. " + reason }
+        var errorDescription: String? { tr("종료 후 다시 실행하지 못했습니다. ") + reason }
     }
 }

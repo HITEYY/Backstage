@@ -1,0 +1,57 @@
+name: Backstage website
+on:
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    if: github.event_name != 'release' || !github.event.release.prerelease
+    timeout-minutes: 12
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build and check all apps and languages
+        run: |
+          python3 script/site.py --zip "$RUNNER_TEMP/site.zip"
+          python3 -B script/test_site.py
+          unzip -q "$RUNNER_TEMP/site.zip" -d "$RUNNER_TEMP/public"
+          node --check website/site.js
+      - name: Check public download
+        if: github.event_name != 'pull_request'
+        run: |
+          version=$(jq -r .version website/catalog.json)
+          if [[ "$GITHUB_EVENT_NAME" == release ]]; then
+            test "$GITHUB_REF_NAME" = "v$version"
+          else
+            test "$GITHUB_REF_NAME" = main
+          fi
+          base="https://github.com/stormixus/Backstage/releases/download/v$version"
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 4 --retry-all-errors "$base/SHA256SUMS" -o checksums
+          for ext in dmg zip; do
+            asset="Backstage-$version-arm64.$ext"
+            curl -fsSL --retry 4 --retry-all-errors "$base/$asset" -o "$asset"
+            hash=$(sha256sum "$asset" | cut -d' ' -f1)
+            grep -Fx "$hash  $asset" checksums
+          done
+      - name: Install Pages deployment tool
+        if: github.event_name != 'pull_request'
+        run: npm install --prefix "$RUNNER_TEMP/cli" --no-audit --no-fund wrangler@4.177.0
+      - name: Publish to Cloudflare Pages
+        if: github.event_name != 'pull_request'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$CLOUDFLARE_API_TOKEN" || {
+            echo "::error::Configure Cloudflare Pages secrets before publishing"
+            exit 1
+          }
+          "$RUNNER_TEMP/cli/node_modules/.bin/wrangler" pages deploy "$RUNNER_TEMP/public" --project-name usebackstage --branch main

@@ -42,7 +42,7 @@ struct RunningDot: View {
 struct SourceBadge: View {
     let label: String
     var body: some View {
-        let tint: Color = label == "개발본" ? .orange : (label == "배포본" ? .accentColor : .secondary)
+        let tint: Color = label == tr("개발본") ? .orange : (label == tr("배포본") ? .accentColor : .secondary)
         BackBadge(label, tint: tint)
     }
 }
@@ -53,12 +53,12 @@ struct StateLabel: View {
 
     var body: some View {
         if pill {
-            BackStatusPill(entry.status.rawValue, active: entry.status == .running)
+            BackStatusPill(tr(entry.status.rawValue), active: entry.status == .running)
         } else {
             HStack(spacing: 7) {
                 if entry.status == .running { RunningDot() }
                 else { Circle().stroke(.tertiary, lineWidth: 1.5).frame(width: 7, height: 7) }
-                Text(entry.status.rawValue).foregroundStyle(.secondary)
+                Text(tr(entry.status.rawValue)).foregroundStyle(.secondary)
             }
         }
     }
@@ -70,15 +70,15 @@ struct AppControl: View {
     @Environment(Portal.self) var portal
     var body: some View {
         if portal.busy.contains(entry.id) {
-            HStack { ProgressView().controlSize(.small); Text("처리 중").font(.caption) }
+            HStack { ProgressView().controlSize(.small); Text(tr("처리 중")).font(.caption) }
         } else if entry.legacy {
-            Text("구버전").foregroundStyle(.secondary)
+            Text(tr("구버전")).foregroundStyle(.secondary)
         } else if entry.status == .ready {
-            Button { portal.perform(entry) } label: { label("실행") }.buttonStyle(.borderedProminent).frame(minWidth: 62)
-                .accessibilityLabel("\(entry.id) 실행")
+            Button { portal.perform(entry) } label: { label(tr("실행")) }.buttonStyle(.borderedProminent).frame(minWidth: 62)
+                .accessibilityLabel(tr("@ 실행", entry.id))
         } else if entry.status == .running {
-            Button { portal.request(.stop, entry: entry) } label: { label("종료") }
-                .disabled(!entry.canStop).accessibilityLabel("\(entry.id) 종료")
+            Button { portal.request(.stop, entry: entry) } label: { label(tr("종료")) }
+                .disabled(!entry.canStop).accessibilityLabel(tr("@ 종료", entry.id))
         } else {
             Text("—").foregroundStyle(.tertiary).accessibilityHidden(true)
         }

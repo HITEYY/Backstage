@@ -18,14 +18,14 @@ struct LoginLocation: Equatable {
             SecCodeCopySigningInformation(code, SecCSFlags(rawValue: kSecCSSigningInformation), &info)
         }
         let team = (info as? [String: Any])?[kSecCodeInfoTeamIdentifier as String] as? String
-        return Self(path: url.path, bundleID: Bundle.main.bundleIdentifier ?? "확인 불가", team: team,
+        return Self(path: url.path, bundleID: Bundle.main.bundleIdentifier ?? tr("확인 불가"), team: team,
                     installed: directories.contains { $0.resolvingSymlinksInPath().path == url.deletingLastPathComponent().path })
     }
 
     var advice: String {
-        if !installed { return "응용 프로그램 폴더 밖에서 실행 중입니다. 설치한 사본에서 다시 확인하세요." }
-        if team == nil { return "개발 팀을 확인할 수 없는 빌드입니다. 배포용 서명본에서 다시 확인하세요." }
-        return "로그인 항목 설정에서 Backstage를 확인한 뒤 상태를 다시 불러오세요."
+        if !installed { return tr("응용 프로그램 폴더 밖에서 실행 중입니다. 설치한 사본에서 다시 확인하세요.") }
+        if team == nil { return tr("개발 팀을 확인할 수 없는 빌드입니다. 배포용 서명본에서 다시 확인하세요.") }
+        return tr("로그인 항목 설정에서 Backstage를 확인한 뒤 상태를 다시 불러오세요.")
     }
 }
 
@@ -68,7 +68,7 @@ struct LoginLocation: Equatable {
         do {
             try await update(enabled)
             if enabled && read() == .notFound {
-                failure = "등록 요청 후 시스템이 항목을 찾지 못했습니다. 로그인 항목 설정을 확인하세요."
+                failure = tr("등록 요청 후 시스템이 항목을 찾지 못했습니다. 로그인 항목 설정을 확인하세요.")
             }
         }
         catch { failure = error.localizedDescription }

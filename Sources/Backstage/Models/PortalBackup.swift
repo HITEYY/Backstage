@@ -8,8 +8,8 @@ struct PortalBackup: Equatable {
     let groups: [LaunchGroup]?
 
     var summary: String {
-        guard let groups else { return "이전 백업 · 현재 앱 묶음 유지" }
-        return "현재 앱 묶음을 백업의 \(groups.count)개로 교체"
+        guard let groups else { return tr("이전 백업 · 현재 앱 묶음 유지") }
+        return tr("현재 앱 묶음을 백업의 @개로 교체", groups.count)
     }
 
     func encoded() throws -> Data {

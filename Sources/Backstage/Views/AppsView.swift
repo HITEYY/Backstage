@@ -16,16 +16,16 @@ struct AppsView: View {
             controls
             if !board.message.isEmpty { Text(board.message).font(.callout).textSelection(.enabled) }
             if let failure = board.failures.min(by: { $0.key < $1.key }) {
-                Label("앱 \(board.failures.count)개의 업데이트를 확인하지 못했습니다. \(failure.value)", systemImage: "exclamationmark.triangle")
+                Label(tr("앱 @개의 업데이트를 확인하지 못했습니다. @", board.failures.count, failure.value), systemImage: "exclamationmark.triangle")
                     .font(.callout).foregroundStyle(.secondary).textSelection(.enabled)
             }
             if sections.ids.isEmpty {
-                ContentUnavailableView(filter == .updates ? "업데이트할 앱이 없습니다" : "일치하는 앱이 없습니다",
+                ContentUnavailableView(filter == .updates ? tr("업데이트할 앱이 없습니다") : tr("일치하는 앱이 없습니다"),
                                        systemImage: filter == .updates ? "checkmark.circle" : "magnifyingglass")
                     .frame(maxWidth: .infinity)
             }
-            section("설치됨", sections.present, installed: true)
-            section("미설치", sections.absent, installed: false)
+            section(tr("설치됨"), sections.present, installed: true)
+            section(tr("미설치"), sections.absent, installed: false)
         }
     }
 
@@ -37,11 +37,11 @@ struct AppsView: View {
     }
 
     private func title(_ item: AppFilter) -> String {
-        "\(item.rawValue) \(portal.entries.filter { item.includes($0, updatable: board.updatable) }.count)"
+        "\(tr(item.rawValue)) \(portal.entries.filter { item.includes($0, updatable: board.updatable) }.count)"
     }
 
     private var filterPicker: some View {
-        Picker("상태", selection: $filter) {
+        Picker(tr("상태"), selection: $filter) {
             ForEach(AppFilter.allCases, id: \.self) { Text(title($0)).tag($0) }
         }.pickerStyle(.segmented).labelsHidden().fixedSize()
             .focused(focus, equals: .filter)
@@ -55,7 +55,7 @@ struct AppsView: View {
             Button {
                 board.confirmBatch = true
             } label: {
-                Label(board.batchRunning ? "업데이트 중…" : "모두 업데이트…", systemImage: "arrow.up.circle")
+                Label(board.batchRunning ? tr("업데이트 중…") : tr("모두 업데이트…"), systemImage: "arrow.up.circle")
             }
             .tint(.orange)
             .disabled(board.batchRunning)
@@ -67,17 +67,17 @@ struct AppsView: View {
             else { Image(systemName: "arrow.clockwise") }
         }
         .disabled(board.checking || board.batchRunning)
-        .help("새로고침 및 업데이트 확인").accessibilityLabel("새로고침 및 업데이트 확인")
-        Picker("보기", selection: $layout) {
+        .help(tr("새로고침 및 업데이트 확인")).accessibilityLabel(tr("새로고침 및 업데이트 확인"))
+        Picker(tr("보기"), selection: $layout) {
             ForEach(AppLayout.allCases, id: \.self) {
-                Image(systemName: $0.symbol).accessibilityLabel($0.rawValue).tag($0)
+                Image(systemName: $0.symbol).accessibilityLabel(tr($0.rawValue)).tag($0)
             }
-        }.pickerStyle(.segmented).labelsHidden().fixedSize().help("카드 또는 목록으로 보기")
+        }.pickerStyle(.segmented).labelsHidden().fixedSize().help(tr("카드 또는 목록으로 보기"))
     }
 
     @ViewBuilder private func section(_ title: String, _ entries: [Entry], installed: Bool) -> some View {
         if !entries.isEmpty {
-            BackSectionHeader(title, count: entries.count)
+            BackSectionHeader(title, count: entries.count, unit: tr("개"))
             if layout == .cards {
                 if installed {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 310), spacing: BackStyle.gridSpacing)], spacing: BackStyle.gridSpacing) {
@@ -101,8 +101,8 @@ struct AppsView: View {
 
     private func detailButton(_ entry: Entry, @ViewBuilder label: () -> some View) -> some View {
         Button { open(entry.id) } label: { label().contentShape(Rectangle()) }
-            .buttonStyle(.plain).help("\(entry.id) 상세 보기")
-            .accessibilityLabel("\(entry.id), \(entry.product.category), \(entry.spokenStatus), 상세 보기")
+            .buttonStyle(.plain).help(tr("@ 상세 보기", entry.id))
+            .accessibilityLabel(tr("@, @, @, 상세 보기", entry.id, entry.product.category, entry.spokenStatus))
             .focused(focus, equals: .detail(entry.id))
             .accessibilityFocused(spokenFocus, equals: .detail(entry.id))
     }
@@ -131,7 +131,7 @@ struct AppsView: View {
                         if entry.status == .running {
                             ResourceLabel(entry: entry, style: .inline)
                         } else {
-                            Text("대기 중").foregroundStyle(.tertiary)
+                            Text(tr("대기 중")).foregroundStyle(.tertiary)
                         }
                     }
                     .font(.caption)
@@ -217,9 +217,9 @@ struct AppsView: View {
            case .download(let release, let old) = action, old != nil || entry.status == .missing {
             Button { board.request = ReleaseRequest(product: entry.product, action: action) } label: {
                 if old == nil {
-                    Text("설치…").frame(maxWidth: wide ? .infinity : nil).lineLimit(1)
+                    Text(tr("설치…")).frame(maxWidth: wide ? .infinity : nil).lineLimit(1)
                 } else {
-                    Label("\(release.version)로 업데이트…", systemImage: "arrow.up")
+                    Label(tr("@로 업데이트…", release.version), systemImage: "arrow.up")
                         .font(.caption.weight(.medium))
                         .lineLimit(1)
                 }
@@ -239,29 +239,29 @@ struct AppMenu: View {
 
     var body: some View {
         Menu {
-            Button("상세 보기") { open(entry.id) }
+            Button(tr("상세 보기")) { open(entry.id) }
             if entry.canStop && !portal.busy.contains(entry.id) {
-                Button("재시작…") { portal.request(.restart, entry: entry) }
+                Button(tr("재시작…")) { portal.request(.restart, entry: entry) }
             }
             if let install = entry.installation {
-                Button("Finder에서 보기") { NSWorkspace.shared.activateFileViewerSelecting([install.url]) }
+                Button(tr("Finder에서 보기")) { NSWorkspace.shared.activateFileViewerSelecting([install.url]) }
             }
             if let url = URL(string: "https://github.com/stormixus/\(entry.id)/releases") {
-                Link("GitHub 릴리스 열기", destination: url)
+                Link(tr("GitHub 릴리스 열기"), destination: url)
             }
             Divider()
             Group {
                 if let action = board.download(for: entry.product) {
-                    Button("배포본 \(action.label)…") { board.request = ReleaseRequest(product: entry.product, action: action) }
+                    Button(tr("배포본 @…", action.label)) { board.request = ReleaseRequest(product: entry.product, action: action) }
                 }
                 if let receipt = board.states[entry.id]?.receipt {
-                    Button("배포본 제거…", role: .destructive) {
+                    Button(tr("배포본 제거…"), role: .destructive) {
                         board.request = ReleaseRequest(product: entry.product, action: .remove(receipt))
                     }
                 }
             }.disabled(board.batchRunning || portal.busy.contains(entry.id))
         } label: { Image(systemName: "ellipsis") }
         .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-        .help("\(entry.id) 추가 작업").accessibilityLabel("\(entry.id) 추가 작업")
+        .help(tr("@ 추가 작업", entry.id)).accessibilityLabel(tr("@ 추가 작업", entry.id))
     }
 }

@@ -123,9 +123,9 @@ extension PortalTests {
         #expect(Entry.changes(from: nil, to: [running], excluding: []).isEmpty)
         #expect(Entry.changes(from: [running], to: [running], excluding: []).isEmpty)
         #expect(Entry.changes(from: [ready], to: [running], excluding: [clip.id]).isEmpty)
-        #expect(Entry.changes(from: [ready], to: [running], excluding: []) == ["Clipback 실행 중"])
-        #expect(Entry.changes(from: [running], to: [ready], excluding: []) == ["Clipback 종료됨"])
-        #expect(Entry(product: Product(id: "Future", bundleID: nil, category: "", summary: "")).spokenStatus.contains("빌드가 없습니다"))
+        #expect(Entry.changes(from: [ready], to: [running], excluding: []) == ["Clipback " + tr("실행 중")])
+        #expect(Entry.changes(from: [running], to: [ready], excluding: []) == ["Clipback " + tr("종료됨")])
+        #expect(Entry(product: Product(id: "Future", bundleID: nil, category: "", summary: "")).spokenStatus == tr("개발 중, 아직 실행 가능한 빌드가 없습니다"))
     }
 
     @Test func filteredFocus() {

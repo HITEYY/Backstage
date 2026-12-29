@@ -44,32 +44,32 @@ struct InstallationCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("사용자 응용 프로그램", systemImage: "shippingbox").font(.headline)
+            Label(tr("사용자 응용 프로그램"), systemImage: "shippingbox").font(.headline)
             Text(copy.target.path).textSelection(.enabled)
             if occupied && saved == nil {
-                Text("기존 사본은 Backstage에서 변경하지 않습니다.")
+                Text(tr("기존 사본은 Backstage에서 변경하지 않습니다."))
             } else {
-                Button(occupied ? "설치 사본 제거…" : "dist 사본 설치…") { confirm = true }
+                Button(occupied ? tr("설치 사본 제거…") : tr("dist 사본 설치…")) { confirm = true }
                     .disabled(portal.busy.contains(copy.product.id))
             }
             if !message.isEmpty { Text(message) }
-            Text("원본 dist가 실행 우선입니다. 임시 서명 검사는 개발자 신원을 보장하지 않습니다.").foregroundStyle(.secondary)
+            Text(tr("원본 dist가 실행 우선입니다. 임시 서명 검사는 개발자 신원을 보장하지 않습니다.")).foregroundStyle(.secondary)
         }.frame(maxWidth: .infinity, alignment: .leading).padding(20).panel()
         .onAppear(perform: read)
-        .alert(occupied ? "설치 사본을 휴지통으로 옮길까요?" : "로컬 빌드를 복사할까요?", isPresented: $confirm) {
+        .alert(occupied ? tr("설치 사본을 휴지통으로 옮길까요?") : tr("로컬 빌드를 복사할까요?"), isPresented: $confirm) {
             if occupied, let saved {
-                Button("휴지통으로 이동", role: .destructive) { perform(removing: saved) }
-            } else if !occupied { Button("설치") { perform(removing: nil) } }
-            Button("취소", role: .cancel) {}
+                Button(tr("휴지통으로 이동"), role: .destructive) { perform(removing: saved) }
+            } else if !occupied { Button(tr("설치")) { perform(removing: nil) } }
+            Button(tr("취소"), role: .cancel) {}
         } message: {
-            Text("\(copy.product.bundleID ?? "")\n\(occupied ? "앱 데이터와 원본은 유지됩니다." : copy.source.path)\n대상  \(copy.target.path)")
+            Text(tr("@\n@\n대상  @", copy.product.bundleID ?? "", occupied ? tr("앱 데이터와 원본은 유지됩니다.") : copy.source.path, copy.target.path))
         }
     }
 
     func perform(removing receipt: ManagedCopy.Receipt?) {
         let manager = copy
         guard portal.busy.insert(manager.product.id).inserted else { return }
-        message = "경로와 서명을 확인하는 중…"
+        message = tr("경로와 서명을 확인하는 중…")
         Task {
             defer { portal.busy.remove(manager.product.id); read() }
             do {
@@ -81,11 +81,11 @@ struct InstallationCard: View {
                         }, trash: { url in try FileManager.default.trashItem(at: url, resultingItemURL: nil) })
                     }.value
                     UserDefaults.standard.removeObject(forKey: manager.receiptKey)
-                    message = "설치 사본을 휴지통으로 옮겼습니다."
+                    message = tr("설치 사본을 휴지통으로 옮겼습니다.")
                 } else {
                     let installed = try await Task.detached { try manager.install() }.value
                     UserDefaults.standard.set(try JSONEncoder().encode(installed), forKey: manager.receiptKey)
-                    message = "설치했습니다."
+                    message = tr("설치했습니다.")
                 }
                 await portal.refresh()
             } catch { message = error.localizedDescription }

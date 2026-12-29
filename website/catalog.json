@@ -1,0 +1,17 @@
+{
+  "version": "0.9.0",
+  "apps": [
+    "Clipback",
+    "Snapback",
+    "Folderback",
+    "Tuckback",
+    "Notchback",
+    "Popback",
+    "Packback",
+    "Bayback",
+    "Widgetback",
+    "Shotback",
+    "Soundback",
+    "Flowback"
+  ]
+}

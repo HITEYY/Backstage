@@ -7,11 +7,11 @@ enum Handoff {
         case image, text, board, inactive, timeout
         var errorDescription: String? {
             switch self {
-            case .image: "25 MB 이하, 4천만 픽셀 이하의 PNG 또는 JPEG 파일 하나를 선택하세요."
-            case .text: "일반 텍스트 한 항목만 저장할 수 있습니다. 보호된 항목과 1 MB 초과 항목은 제외됩니다."
-            case .board: "클립보드가 바뀌었거나 복사할 수 없습니다. 다시 시도하세요."
-            case .inactive: "대상 앱의 실행 상태가 바뀌었습니다. 홈에서 상태를 확인하세요."
-            case .timeout: "열기 응답이 지연됩니다. 대상 앱의 상태를 직접 확인하세요."
+            case .image: tr("25 MB 이하, 4천만 픽셀 이하의 PNG 또는 JPEG 파일 하나를 선택하세요.")
+            case .text: tr("일반 텍스트 한 항목만 저장할 수 있습니다. 보호된 항목과 1 MB 초과 항목은 제외됩니다.")
+            case .board: tr("클립보드가 바뀌었거나 복사할 수 없습니다. 다시 시도하세요.")
+            case .inactive: tr("대상 앱의 실행 상태가 바뀌었습니다. 홈에서 상태를 확인하세요.")
+            case .timeout: tr("열기 응답이 지연됩니다. 대상 앱의 상태를 직접 확인하세요.")
             }
         }
     }

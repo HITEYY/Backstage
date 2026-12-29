@@ -3,8 +3,22 @@ import Foundation
 struct Product: Hashable, Identifiable, Sendable {
     let id: String
     let bundleID: String?
-    let category: String
-    let summary: String
+    private let categoryKey: String
+    private let summaryKey: String
+    var category: String { tr(categoryKey) }
+    var summary: String { tr(summaryKey) }
+
+    init(id: String, bundleID: String?, category: String, summary: String) {
+        self.id = id
+        self.bundleID = bundleID
+        self.categoryKey = category
+        self.summaryKey = summary
+    }
+
+    var searchTerms: [String] {
+        [id, category, summary, categoryKey, summaryKey,
+         PortalStrings.text(categoryKey, language: "en"), PortalStrings.text(summaryKey, language: "en")]
+    }
 
     static let catalog = [
         Product(id: "Clipback", bundleID: "com.clipback.local.mac", category: "클립보드", summary: "복사한 내용을 기록하고 이전 항목을 찾아 다시 붙여넣습니다."),
@@ -29,17 +43,17 @@ struct Installation: Equatable, Sendable {
 
     var sourceLabel: String? {
         let parents = url.standardizedFileURL.pathComponents.dropLast()
-        if parents.last == "dist" { return "개발본" }
+        if parents.last == "dist" { return tr("개발본") }
         if parents.count >= 2,
            ["Development", "local"].contains(parents.last ?? ""),
            parents.dropLast().last == "dist" {
-            return "개발본"
+            return tr("개발본")
         }
         let path = url.standardizedFileURL.path
         let homeApps = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Applications").standardizedFileURL.path
-        if path.hasPrefix(homeApps + "/") { return "배포본" }
-        if path.hasPrefix("/Applications/Backstage/") { return "배포본" }
-        if path.hasPrefix("/Applications/") { return "시스템" }
+        if path.hasPrefix(homeApps + "/") { return tr("배포본") }
+        if path.hasPrefix("/Applications/Backstage/") { return tr("배포본") }
+        if path.hasPrefix("/Applications/") { return tr("시스템") }
         return nil
     }
 }
@@ -65,12 +79,12 @@ struct Entry: Identifiable, Equatable {
 extension Entry {
     // Every word must appear in the name, category or description.
     func matches(_ query: String) -> Bool {
-        let text = [id, product.category, product.summary].joined(separator: " ")
+        let text = product.searchTerms.joined(separator: " ")
         return query.split(whereSeparator: \.isWhitespace).allSatisfy { text.localizedStandardContains($0) }
     }
 
     var spokenStatus: String {
-        status == .planned ? "개발 중, 아직 실행 가능한 빌드가 없습니다" : status.rawValue
+        status == .planned ? tr("개발 중, 아직 실행 가능한 빌드가 없습니다") : tr(status.rawValue)
     }
 
     static func changes(from previous: [Entry]?, to current: [Entry], excluding busy: Set<String>) -> [String] {
@@ -78,7 +92,7 @@ extension Entry {
         return current.compactMap { entry in
             guard !busy.contains(entry.id), let old = previous.first(where: { $0.id == entry.id }),
                   old.status != entry.status else { return nil }
-            let status = old.status == .running && entry.status == .ready ? "종료됨" : entry.spokenStatus
+            let status = old.status == .running && entry.status == .ready ? tr("종료됨") : entry.spokenStatus
             return "\(entry.id) \(status)"
         }
     }

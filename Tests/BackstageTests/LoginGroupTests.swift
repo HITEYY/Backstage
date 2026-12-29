@@ -74,6 +74,8 @@ import Testing
         #expect(snap.matches("snap"))
         #expect(snap.matches("ocr"))
         #expect(snap.matches("텍스트"))
+        #expect(snap.matches("extract text"))
+        #expect(snap.matches(snap.product.summary))
         #expect(snap.matches("캡처 텍스트"))
         #expect(!snap.matches("캡처 폴더"))
     }

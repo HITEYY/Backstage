@@ -74,3 +74,16 @@ python3 -B script/release.py "$d/notarized/Backstage.app" --mode release --previ
 ~~~
 
 최종 ZIP으로 위의 피드 서명 절차를 실행한다. 작업 폴더는 dist/github-5, 다운로드 경로의 태그는 v0.6.3으로 맞춘다. 새 릴리스에는 새로운 버전과 빌드 번호를 사용한다.
+
+## 0.9.0부터 DMG와 업데이트 ZIP 함께 발행
+
+공증 티켓을 부착한 Backstage.app 경로, 새 출력 경로, 직전 빌드 번호를 순서대로 지정한다. macOS에 uv가 필요하다.
+
+~~~sh
+r=dist/releases/0.9.0
+./script/package_release.sh "$r/notary/notarized/Backstage.app" "$r/github" 13
+~~~
+
+DMG에는 공증한 앱과 Applications 바로가기를 넣는다. 스크립트가 읽기 전용으로 마운트하고 내부 앱 서명, 공증 티켓, Gatekeeper와 실행 파일을 검사한다. 이미지 자체의 별도 공증과는 구분한다. Sparkle 피드는 업데이트 ZIP만 가리킨다.
+
+앱 버전과 빌드 번호를 올린 뒤 `python3 script/site.py`로 사이트를 갱신하고 릴리스 커밋을 준비한다. 해당 커밋의 버전 태그로 GitHub 릴리스 초안을 만들어 DMG, ZIP, SHA256SUMS, appcast.xml 네 파일을 넣고 발행한다. [사이트 배포](Website.md)의 워크플로 성공과 다운로드를 확인한다.

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backstage for Mac</title>
+<meta name="description" content="Install, update and launch Back apps on your Mac with Backstage.">
+<link rel="icon" href="icons/Backstage.webp">
+<link rel="stylesheet" href="style.css">
+<script defer src="site.js"></script>
+</head>
+<body id="home">
+<header>
+<a class="brand" href="#home" aria-label="Backstage">B</a>
+<nav><a href="#home"></a><a href="#apps"></a><a href="#start"></a></nav>
+<select aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="ja">日本語</option><option value="zh-Hans">简体中文</option><option value="zh-Hant">繁體中文</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="ru">Русский</option></select>
+<a class="git" href="https://github.com/stormixus/Backstage">GitHub ↗</a>
+</header>
+<main>
+<section id="hero">
+<div id="orbit" aria-hidden="true"></div>
+<div class="center">
+<h1>BACKSTAGE</h1>
+<h2>Your Back apps, together.</h2>
+<p id="summary">Install, update and launch Mac apps from one place.</p>
+<div class="actions"><a class="download" href="https://github.com/stormixus/Backstage/releases"><b>⤓</b> <span>Download for Mac</span></a>
+<a href="#apps" id="explore"></a></div>
+<small><a id="version" href="https://github.com/stormixus/Backstage/releases"></a> · macOS 27+ · Apple Silicon</small>
+</div>
+</section>
+<section id="apps"><h3></h3><input id="search" type="search" hidden><div class="showcase"><h2></h2><div id="dock"></div></div></section>
+<section id="start"><h3></h3><ol></ol></section>
+</main>
+<footer><a href="#home">BACKSTAGE ↑</a><a href="https://github.com/stormixus/Backstage/releases">GitHub Releases ↗</a></footer>
+<dialog aria-labelledby="title"><form method="dialog"><button aria-label="Close">×</button></form><img width="88" alt=""><h2 id="title"></h2><div id="details"></div></dialog>
+</body>
+</html>

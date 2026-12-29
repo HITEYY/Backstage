@@ -1,0 +1,134 @@
+{
+  "Clipback": {
+    "ko": "복사한 내용을 기록하고 이전 항목을 찾아 다시 붙여넣습니다.",
+    "en": "Find and paste earlier clipboard items.",
+    "ja": "以前コピーした内容を検索して貼り付けます。",
+    "zh-Hans": "查找并粘贴以前复制的内容。",
+    "zh-Hant": "尋找並貼上先前拷貝的內容。",
+    "de": "Frühere Einträge der Zwischenablage finden und einfügen.",
+    "fr": "Retrouvez et collez des éléments copiés auparavant.",
+    "es": "Busca y pega elementos copiados anteriormente.",
+    "ru": "Поиск и вставка из истории буфера обмена."
+  },
+  "Snapback": {
+    "ko": "화면을 캡처하고 이미지에서 텍스트를 추출합니다.",
+    "en": "Capture your screen and extract text from images.",
+    "ja": "画面を撮影し、画像から文字を抽出します。",
+    "zh-Hans": "截取屏幕并从图片中提取文字。",
+    "zh-Hant": "擷取螢幕並從圖片中提取文字。",
+    "de": "Bildschirm aufnehmen und Text aus Bildern extrahieren.",
+    "fr": "Capturez l’écran et extrayez le texte des images.",
+    "es": "Captura la pantalla y extrae texto de imágenes.",
+    "ru": "Снимки экрана и распознавание текста на изображениях."
+  },
+  "Folderback": {
+    "ko": "Finder와 파일 대화상자에서 자주 쓰는 폴더에 빠르게 접근합니다.",
+    "en": "Jump to favorite folders in Finder and file dialogs.",
+    "ja": "Finderやファイル選択画面でよく使うフォルダに移動します。",
+    "zh-Hans": "在访达和文件对话框中快速打开常用文件夹。",
+    "zh-Hant": "在 Finder 和檔案對話框中快速開啟常用檔案夾。",
+    "de": "Häufig genutzte Ordner im Finder und in Dateidialogen öffnen.",
+    "fr": "Accédez à vos dossiers favoris dans le Finder et les fenêtres de sélection.",
+    "es": "Accede a tus carpetas favoritas en Finder y en los cuadros de diálogo.",
+    "ru": "Быстрый доступ к папкам в Finder и диалоговых окнах."
+  },
+  "Tuckback": {
+    "ko": "메뉴 막대 아이콘을 정리하고 필요한 항목만 표시합니다.",
+    "en": "Choose which menu bar icons to show.",
+    "ja": "メニューバーのアイコンを整理します。",
+    "zh-Hans": "选择要显示的菜单栏图标。",
+    "zh-Hant": "選擇要顯示的選單列圖示。",
+    "de": "Symbole in der Menüleiste ein- und ausblenden.",
+    "fr": "Choisissez les icônes de la barre des menus.",
+    "es": "Elige los iconos de la barra de menús.",
+    "ru": "Выбор значков в строке меню."
+  },
+  "Notchback": {
+    "ko": "노치 주변에서 파일을 임시 보관하고 위젯을 확인합니다.",
+    "en": "Keep files and widgets by the notch.",
+    "ja": "ノッチにファイルを一時保存し、ウィジェットを表示します。",
+    "zh-Hans": "在刘海区域暂存文件、查看小组件。",
+    "zh-Hant": "在瀏海區暫存檔案、查看小工具。",
+    "de": "Dateien und Widgets an der Kameraaussparung ablegen.",
+    "fr": "Gardez fichiers et widgets près de l’encoche.",
+    "es": "Guarda archivos y widgets junto a la cámara.",
+    "ru": "Файлы и виджеты рядом с вырезом экрана."
+  },
+  "Popback": {
+    "ko": "텍스트를 선택하면 바로 사용할 수 있는 작업 메뉴를 표시합니다.",
+    "en": "Open a quick action menu when you select text.",
+    "ja": "テキストを選択して操作メニューを開きます。",
+    "zh-Hans": "选中文字即可打开快捷操作菜单。",
+    "zh-Hant": "選取文字即可開啟快捷操作選單。",
+    "de": "Text auswählen und passende Aktionen aufrufen.",
+    "fr": "Sélectionnez du texte pour accéder aux actions rapides.",
+    "es": "Selecciona texto para ver acciones rápidas.",
+    "ru": "Меню быстрых действий для выделенного текста."
+  },
+  "Packback": {
+    "ko": "파일과 폴더를 압축하고, 압축 파일의 내용을 확인한 뒤 풀 수 있습니다.",
+    "en": "Create, preview and extract archives.",
+    "ja": "ファイルの圧縮、プレビュー、展開ができます。",
+    "zh-Hans": "压缩、预览和解压文件。",
+    "zh-Hant": "壓縮、預覽和解壓縮檔案。",
+    "de": "Archive erstellen, ansehen und entpacken.",
+    "fr": "Créez, consultez et décompressez des archives.",
+    "es": "Crea, revisa y descomprime archivos.",
+    "ru": "Создание, просмотр и распаковка архивов."
+  },
+  "Bayback": {
+    "ko": "두 개의 패널에서 폴더를 탐색하고 파일을 복사하거나 이동합니다.",
+    "en": "Move files between two folder panes.",
+    "ja": "左右のパネル間でファイルを移動します。",
+    "zh-Hans": "在两个面板之间移动文件。",
+    "zh-Hant": "在兩個面板之間移動檔案。",
+    "de": "Dateien zwischen zwei Ordneransichten verschieben.",
+    "fr": "Déplacez vos fichiers entre deux volets.",
+    "es": "Mueve archivos entre dos paneles.",
+    "ru": "Перемещение файлов между двумя панелями."
+  },
+  "Widgetback": {
+    "ko": "메뉴 막대에서 자주 쓰는 위젯을 열고 관리합니다.",
+    "en": "Open widgets from the menu bar.",
+    "ja": "メニューバーからウィジェットを開きます。",
+    "zh-Hans": "从菜单栏打开小组件。",
+    "zh-Hant": "從選單列開啟小工具。",
+    "de": "Widgets über die Menüleiste öffnen.",
+    "fr": "Ouvrez vos widgets depuis la barre des menus.",
+    "es": "Abre widgets desde la barra de menús.",
+    "ru": "Запуск виджетов из строки меню."
+  },
+  "Shotback": {
+    "ko": "화면과 시스템이 잠들지 않도록 타이머와 안전장치로 제어합니다.",
+    "en": "Keep your Mac awake with a timer.",
+    "ja": "タイマーでMacのスリープを防ぎます。",
+    "zh-Hans": "设置定时器，防止 Mac 进入睡眠。",
+    "zh-Hant": "設定計時器，防止 Mac 進入睡眠。",
+    "de": "Den Ruhezustand per Timer verhindern.",
+    "fr": "Retardez la mise en veille du Mac avec un minuteur.",
+    "es": "Evita que el Mac entre en reposo con un temporizador.",
+    "ru": "Таймер блокировки спящего режима Mac."
+  },
+  "Soundback": {
+    "ko": "출력·입력 장치, 앱별 볼륨, 샘플레이트와 EQ를 메뉴 막대에서 제어합니다.",
+    "en": "Adjust audio devices, app volume and EQ.",
+    "ja": "オーディオ機器、アプリ別の音量、EQを調整します。",
+    "zh-Hans": "调整音频设备、各应用音量和均衡器。",
+    "zh-Hant": "調整音訊裝置、各 App 音量和等化器。",
+    "de": "Audiogeräte, App-Lautstärke und EQ einstellen.",
+    "fr": "Réglez les périphériques audio, le volume par app et l’égaliseur.",
+    "es": "Ajusta los dispositivos de audio, el volumen por app y el ecualizador.",
+    "ru": "Управление аудиоустройствами, громкостью приложений и эквалайзером."
+  },
+  "Flowback": {
+    "ko": "하던 프로젝트의 다음 할 일을 보고, 필요한 앱과 파일, 주소를 한 번에 엽니다.",
+    "en": "Reopen project files, links and apps together.",
+    "ja": "プロジェクトのファイル、リンク、アプリをまとめて開きます。",
+    "zh-Hans": "同时打开项目文件、链接和应用。",
+    "zh-Hant": "同時開啟專案檔案、連結和 App。",
+    "de": "Projektdateien, Links und Apps zusammen öffnen.",
+    "fr": "Ouvrez ensemble les fichiers, liens et apps d’un projet.",
+    "es": "Abre los archivos, enlaces y apps de un proyecto a la vez.",
+    "ru": "Совместный запуск файлов, ссылок и приложений проекта."
+  }
+}

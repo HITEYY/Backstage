@@ -52,7 +52,7 @@ enum ReleaseError: String, LocalizedError {
     case changed = "설치 사본이 변경되었거나 관리 대상이 아닙니다. 다시 확인하세요."
     case running = "실행 중인 앱이 종료되지 않아 작업을 진행할 수 없습니다."
     case system = "이 앱은 더 최신 macOS가 필요합니다."
-    var errorDescription: String? { rawValue }
+    var errorDescription: String? { tr(rawValue) }
 }
 
 enum GitHubReleases {

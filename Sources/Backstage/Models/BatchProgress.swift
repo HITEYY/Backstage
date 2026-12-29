@@ -8,8 +8,8 @@ struct BatchProgress: Equatable {
 
     var canStop: Bool { !stopping && current < total }
     var title: String {
-        if stopping { return "현재 요청 확인 중 · 남은 작업 취소" }
-        if current == 0 { return "앱 \(total)개 준비 중" }
+        if stopping { return tr("현재 요청 확인 중 · 남은 작업 취소") }
+        if current == 0 { return tr("앱 @개 준비 중", total) }
         return "\(current)/\(total) · \(item)"
     }
 }

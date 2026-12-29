@@ -12,12 +12,12 @@ extension Entry {
     }
 
     func exclusion(for action: SuiteAction) -> String? {
-        if legacy { return "구버전 실행 중" }
-        if pids.count > 1 { return "여러 사본 실행 중" }
-        if status == .planned || status == .missing { return status.rawValue }
-        if action == .start { return status == .running ? "이미 실행 중" : nil }
-        if status != .running { return "실행 안 됨" }
-        return canStop ? nil : "다른 사본 또는 경로 확인 불가"
+        if legacy { return tr("구버전 실행 중") }
+        if pids.count > 1 { return tr("여러 사본 실행 중") }
+        if status == .planned || status == .missing { return tr(status.rawValue) }
+        if action == .start { return status == .running ? tr("이미 실행 중") : nil }
+        if status != .running { return tr("실행 안 됨") }
+        return canStop ? nil : tr("다른 사본 또는 경로 확인 불가")
     }
 }
 
@@ -50,11 +50,11 @@ struct SuitePlan {
         var excluded: [String] = []
         var seen: Set<String> = []
         for entry in entries where seen.insert(entry.id).inserted {
-            if let reason = busy.contains(entry.id) ? "처리 중" : entry.exclusion(for: action) {
+            if let reason = busy.contains(entry.id) ? tr("처리 중") : entry.exclusion(for: action) {
                 excluded.append("\(entry.id) · \(reason)")
             } else if let target = capture(entry) {
                 accepted.append(target)
-            } else { excluded.append("\(entry.id) · 상태 변경 또는 확인 불가") }
+            } else { excluded.append(tr("@ · 상태 변경 또는 확인 불가", entry.id)) }
         }
         targets = accepted
         skipped = excluded
@@ -64,7 +64,7 @@ struct SuitePlan {
     // and anything still skipped is a problem the user should hear about.
     static func login(_ group: LaunchGroup, entries: [Entry], busy: Set<String>,
                       capture: (Entry) -> SuiteTarget?) -> Self {
-        Self(action: .start, title: "\(group.name) · 로그인 시",
+        Self(action: .start, title: tr("@ · 로그인 시", group.name),
              entries: entries.filter { group.members.contains($0.id) && $0.status != .running },
              busy: busy, capture: capture)
     }
@@ -79,8 +79,8 @@ struct SuitePlan {
             return target.entry.id + pid + "\n" + target.installation.url.path
         }
         var sections = [names.joined(separator: "\n")]
-        if !skipped.isEmpty { sections.append("제외\n" + skipped.joined(separator: "\n")) }
-        if action != .start { sections.append("작업을 먼저 저장하세요. 정상 종료를 거부한 앱은 그대로 둡니다.") }
+        if !skipped.isEmpty { sections.append(tr("제외\n") + skipped.joined(separator: "\n")) }
+        if action != .start { sections.append(tr("작업을 먼저 저장하세요. 정상 종료를 거부한 앱은 그대로 둡니다.")) }
         return sections.joined(separator: "\n\n")
     }
 
@@ -109,12 +109,12 @@ struct SuitePlan {
                 failed.append("\(target.entry.id) · \(error.localizedDescription)")
             }
         }
-        var lines = ["\(action.rawValue) 완료 \(finished.count)개 · 실패 \(failed.count)개 · 제외 \(skipped.count)개"]
+        var lines = [tr("@ 완료 @개 · 실패 @개 · 제외 @개", tr(action.rawValue), finished.count, failed.count, skipped.count)]
         if !finished.isEmpty { lines.append(finished.joined(separator: ", ")) }
-        if !failed.isEmpty { lines.append("실패\n" + failed.joined(separator: "\n")) }
-        if !skipped.isEmpty { lines.append("제외\n" + skipped.joined(separator: "\n")) }
+        if !failed.isEmpty { lines.append(tr("실패\n") + failed.joined(separator: "\n")) }
+        if !skipped.isEmpty { lines.append(tr("제외\n") + skipped.joined(separator: "\n")) }
         if !cancelled.isEmpty {
-            lines.append("취소 \(cancelled.count)개 · " + cancelled.joined(separator: ", "))
+            lines.append(tr("취소 @개 · ", cancelled.count) + cancelled.joined(separator: ", "))
             if action == .start { retryable += cancelled }
         }
         return Report(text: lines.joined(separator: "\n\n"), failed: failed.count,
