@@ -4,7 +4,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 kit = root / "BackKit"
-apps = "Clipback Snapback Bayback Popback Tuckback Notchback Widgetback Packback Folderback Shotback Soundback".split()
+apps = "Clipback Snapback Bayback Popback Tuckback Notchback Widgetback Packback Folderback Shotback Soundback Flowback".split()
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--check", action="store_true")
 args = parser.parse_args()
