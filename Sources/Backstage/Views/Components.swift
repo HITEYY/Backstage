@@ -1,3 +1,4 @@
+import BackUI
 import SwiftUI
 struct AppIcon: View {
     let entry: Entry
@@ -41,23 +42,24 @@ struct RunningDot: View {
 struct SourceBadge: View {
     let label: String
     var body: some View {
-        let tint: Color = label == "개발본" ? .orange : (label == "배포본" ? .blue : .secondary)
-        Text(label)
-            .font(.caption2.weight(.medium))
-            .foregroundStyle(tint)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(tint.opacity(0.14), in: Capsule())
+        let tint: Color = label == "개발본" ? .orange : (label == "배포본" ? .accentColor : .secondary)
+        BackBadge(label, tint: tint)
     }
 }
 
 struct StateLabel: View {
     let entry: Entry
+    var pill = false
+
     var body: some View {
-        HStack(spacing: 7) {
-            if entry.status == .running { RunningDot() }
-            else { Circle().stroke(.tertiary, lineWidth: 1.5).frame(width: 7, height: 7) }
-            Text(entry.status.rawValue).foregroundStyle(.secondary)
+        if pill {
+            BackStatusPill(entry.status.rawValue, active: entry.status == .running)
+        } else {
+            HStack(spacing: 7) {
+                if entry.status == .running { RunningDot() }
+                else { Circle().stroke(.tertiary, lineWidth: 1.5).frame(width: 7, height: 7) }
+                Text(entry.status.rawValue).foregroundStyle(.secondary)
+            }
         }
     }
 }

@@ -92,6 +92,47 @@ enum Lifecycle {
         try await quit(target)
     }
 
+    static func terminateRunning(_ product: Product, timeout: Duration = .seconds(5)) async throws {
+        let apps = running(product)
+        guard !apps.isEmpty else { return }
+        for app in apps where !app.isTerminated {
+            guard app.terminate() else { throw Failure.refused }
+        }
+        let clock = ContinuousClock()
+        let deadline = clock.now.advanced(by: timeout)
+        while clock.now < deadline {
+            if running(product).isEmpty { return }
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        if !running(product).isEmpty { throw Failure.timeout }
+    }
+
+    // Quits the app for the shortest time that work needs, then opens the copy that was running.
+    static func whileQuit(_ product: Product, prefer target: URL, reopen: Bool,
+                          _ work: () async throws -> Void) async throws {
+        let copies = running(product).compactMap(\.bundleURL)
+        let copy = copies.first { $0.standardizedFileURL.path == target.standardizedFileURL.path } ?? copies.first
+        try await interrupt(copy != nil, reopen: reopen, stop: { try await terminateRunning(product) }, start: {
+            // A refused or slow quit leaves the app running, so there is nothing to open.
+            guard let copy, running(product).isEmpty else { return }
+            try await launch(product, at: copy)
+        }, work)
+    }
+
+    static func interrupt(_ running: Bool, reopen: Bool, stop: () async throws -> Void,
+                          start: () async throws -> Void, _ work: () async throws -> Void) async throws {
+        guard running else { return try await work() }
+        do {
+            try await stop()
+            try await work()
+        } catch {
+            try? await start()
+            throw error
+        }
+        guard reopen else { return }
+        do { try await start() } catch { throw RestartFailure(reason: error.localizedDescription) }
+    }
+
     private static func quit(_ target: SuiteTarget) async throws {
         try validate(target)
         let entry = target.entry

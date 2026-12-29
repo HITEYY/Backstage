@@ -45,8 +45,11 @@ struct ContentView: View {
             .padding(24).frame(maxWidth: .infinity)
         }
         .id("\(tab.rawValue)/\(detail ?? "")")
-        .safeAreaInset(edge: .bottom) {
-            if let progress = portal.progress { BatchBar(progress: progress) }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 0) {
+                if let progress = portal.progress { BatchBar(progress: progress) }
+                FooterBar()
+            }
         }
         .toolbar {
             ToolbarItem(placement: .navigation) {
@@ -64,8 +67,16 @@ struct ContentView: View {
                     if !query.isEmpty {
                         Button("검색어 지우기", systemImage: "xmark.circle.fill") { query = "" }
                             .labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.secondary)
+                    } else {
+                        BackSearchHint("⌘F")
                     }
-                }.padding(.horizontal, 10).frame(minWidth: 180, idealWidth: 420, maxWidth: 420).help("앱 검색 (⌘F)")
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .frame(minWidth: 200, idealWidth: 420, maxWidth: 420)
+                .background(.background.secondary.opacity(0.6), in: RoundedRectangle(cornerRadius: BackStyle.controlRadius, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: BackStyle.controlRadius, style: .continuous).stroke(.quaternary))
+                .help("앱 검색 (⌘F)")
             }
             ToolbarItem(placement: .primaryAction) {
                 SettingsLink { Label("설정", systemImage: "gearshape") }.help("설정 (⌘,)")
@@ -132,19 +143,44 @@ private struct ReleaseAlerts: ViewModifier {
             .alert("\(board.request?.product.id ?? "") \(board.request?.action.label ?? "")", isPresented: Binding(
                 get: { board.request != nil }, set: { if !$0 { board.request = nil } }
             ), presenting: board.request) { request in
-                Button(request.action.label, role: request.action.destructive ? .destructive : nil) {
+                let isRunning = !Lifecycle.running(request.product).isEmpty
+                Button(isRunning && request.action.destructive ? "종료 후 \(request.action.label)" : request.action.label, role: request.action.destructive ? .destructive : nil) {
                     board.perform(request, in: portal)
                 }
                 Button("취소", role: .cancel) {}
             } message: { request in
-                Text("\(request.action.detail)\n\(ReleaseInstall(product: request.product).target.path)\n작업 전에 실행 중인 사본을 모두 종료하세요.")
+                let isRunning = !Lifecycle.running(request.product).isEmpty
+                let note = !isRunning ? "" : request.action.destructive
+                    ? "실행 중인 앱에 종료를 요청한 뒤 제거합니다."
+                    : "내려받기와 확인이 끝나면 실행 중인 앱을 잠시 종료하고, 교체한 뒤 다시 실행합니다."
+                Text([request.action.detail, ReleaseInstall(product: request.product).target.path, note]
+                    .filter { !$0.isEmpty }.joined(separator: "\n"))
             }
             .alert("일괄 업데이트", isPresented: $board.confirmBatch) {
                 Button("\(targets.count)개 업데이트") { board.runBatch(targets, in: portal) }
                 Button("취소", role: .cancel) {}
             } message: {
                 let list = targets.map { "\($0.product.id) \($0.receipt.version) → \($0.release.version)" }.joined(separator: "\n")
-                Text("관리 중인 배포본만 순서대로 업데이트합니다.\n\(list)\n\n실행 중인 앱이 있으면 해당 앱은 건너뛰고 나머지를 계속 진행합니다.")
+                Text("관리 중인 배포본만 순서대로 업데이트합니다.\n\(list)\n\n실행 중인 앱은 교체할 때만 잠시 종료하고 다시 실행합니다.")
             }
+    }
+}
+
+private struct FooterBar: View {
+    private var version: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "—"
+    }
+
+    var body: some View {
+        BackFooterBar {
+            Text("Backstage \(version)").monospacedDigit()
+        } trailing: {
+            if Updates.configured {
+                Button("Backstage 업데이트 확인…", action: Updates.check)
+                    .buttonStyle(.link)
+            } else {
+                Text("로컬 빌드")
+            }
+        }
     }
 }

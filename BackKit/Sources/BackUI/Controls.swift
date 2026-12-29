@@ -3,6 +3,12 @@ import BackMenu
 
 public enum BackStyle {
     public static let panelRadius: CGFloat = 18
+    public static let cardRadius: CGFloat = 14
+    public static let controlRadius: CGFloat = 8
+    public static let badgeRadius: CGFloat = 4
+    public static let cardPadding: CGFloat = 16
+    public static let gridSpacing: CGFloat = 14
+    public static let sectionSpacing: CGFloat = 18
     public static let title = Font.title2.bold()
     public static let heading = Font.headline
     public static let accent = Color.accentColor

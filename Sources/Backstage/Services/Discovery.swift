@@ -16,7 +16,8 @@ enum Discovery {
             }
             urls.append(builds.appending(path: name))
         }
-        urls += [URL(fileURLWithPath: "/Applications").appending(path: name),
+        urls += [URL(fileURLWithPath: "/Applications/Backstage").appending(path: name),
+                 URL(fileURLWithPath: "/Applications").appending(path: name),
                  FileManager.default.homeDirectoryForCurrentUser.appending(path: "Applications/\(name)")]
         // Launch Services may rank a backup or Xcode staging directory first.
         let active = running.count == 1 ? running : []

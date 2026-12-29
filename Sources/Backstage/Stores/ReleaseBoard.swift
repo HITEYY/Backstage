@@ -109,18 +109,35 @@ final class ReleaseBoard {
             do {
                 switch request.action {
                 case .download(let release, let old):
-                    let saved = try await Task.detached { try copy.install(release, replacing: old) }.value
-                    UserDefaults.standard.set(try JSONEncoder().encode(saved), forKey: copy.key)
+                    try await install(release, replacing: old, with: copy)
                 case .remove(let old):
-                    try await Task.detached { try copy.remove(old) }.value
-                    UserDefaults.standard.removeObject(forKey: copy.key)
+                    try await Lifecycle.whileQuit(copy.product, prefer: copy.target, reopen: false) {
+                        try await Task.detached { try copy.remove(old) }.value
+                        UserDefaults.standard.removeObject(forKey: copy.key)
+                    }
                 }
                 message = "\(id) \(label) 완료"
                 await portal.refresh()
+            } catch let error as Lifecycle.RestartFailure {
+                message = "\(id) \(label) 완료 · \(error.localizedDescription)"
+                portal.problem = message
+                await portal.refresh()
             } catch {
-                message = "\(id) · \(error.localizedDescription)"
+                message = "\(id) \(label) 실패 · \(error.localizedDescription)"
                 portal.problem = message
             }
+        }
+    }
+
+    // The app keeps running during the download and quits only for the swap.
+    private func install(_ release: SuiteRelease, replacing old: ReleaseInstall.Receipt?,
+                         with copy: ReleaseInstall) async throws {
+        let staged = try await Task.detached { try copy.stage(release, replacing: old) }.value
+        defer { Task.detached { copy.discard(staged) } }
+        try await Lifecycle.whileQuit(copy.product, prefer: copy.target, reopen: true) {
+            let saved = try await Task.detached { try copy.swap(staged, replacing: old) }.value
+            UserDefaults.standard.set(try JSONEncoder().encode(saved), forKey: copy.key)
+            states[copy.product.id] = ReleaseRowState(release: release, receipt: saved, occupied: true)
         }
     }
 
@@ -132,6 +149,7 @@ final class ReleaseBoard {
             defer { batchRunning = false }
             var done = 0
             var failed: [String] = []
+            var unopened: [String] = []
             for (index, target) in targets.enumerated() {
                 let id = target.product.id
                 let copy = ReleaseInstall(product: target.product)
@@ -139,24 +157,22 @@ final class ReleaseBoard {
                     failed.append("\(id): 다른 작업 진행 중")
                     continue
                 }
-                message = "(\(index + 1)/\(targets.count)) \(id) \(target.release.version) 업데이트 중…"
                 defer { portal.busy.remove(id) }
                 do {
-                    let saved = try await Task.detached { try copy.install(target.release, replacing: target.receipt) }.value
-                    UserDefaults.standard.set(try JSONEncoder().encode(saved), forKey: copy.key)
-                    states[id] = ReleaseRowState(release: target.release, receipt: saved, occupied: true)
+                    message = "(\(index + 1)/\(targets.count)) \(id) \(target.release.version) 업데이트 중…"
+                    try await install(target.release, replacing: target.receipt, with: copy)
                     done += 1
+                } catch let error as Lifecycle.RestartFailure {
+                    done += 1
+                    unopened.append("\(id): \(error.localizedDescription)")
                 } catch {
-                    failed.append("\(id): \(error.localizedDescription)")
+                    failed.append("\(id): 업데이트 실패 (\(error.localizedDescription))")
                 }
             }
             await portal.refresh()
-            if failed.isEmpty {
-                message = "일괄 업데이트 완료 (\(done)개)"
-            } else {
-                message = "완료 \(done)개 · 실패 \(failed.count)개\n" + failed.joined(separator: "\n")
-                portal.problem = message
-            }
+            let count = failed.isEmpty ? "일괄 업데이트 완료 (\(done)개)" : "완료 \(done)개 · 실패 \(failed.count)개"
+            message = ([count] + failed + unopened).joined(separator: "\n")
+            if !failed.isEmpty || !unopened.isEmpty { portal.problem = message }
         }
     }
 }

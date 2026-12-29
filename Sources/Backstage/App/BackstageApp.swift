@@ -34,7 +34,7 @@ struct BackstageApp: App {
                 }
                 .frame(minWidth: 800, minHeight: 600)
         }
-        .defaultSize(width: 1080, height: 720)
+        .defaultSize(width: 1280, height: 860)
         MenuBarExtra {
             SuiteMenu(portal: portal)
         } label: {
