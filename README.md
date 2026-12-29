@@ -13,7 +13,7 @@
 
 ## 개별 앱 배포본 관리
 
-‘앱’ 탭에서 Back 시리즈 12개 앱의 GitHub 릴리스를 조회한다. [GitHub CLI](https://cli.github.com/)를 설치하고 `gh auth login`으로 github.com에 로그인해야 한다. Backstage는 /opt/homebrew/bin/gh, /usr/local/bin/gh 및 PATH에 있는 gh 실행 파일을 사용한다. 계정 접근이 없어도 로컬 앱 관리는 가능하다. Flowback은 아직 GitHub 릴리스가 없어 설치 버튼이 나타나지 않는다.
+‘앱’ 탭에서 Back 시리즈 12개 앱의 GitHub 릴리스를 조회한다. [GitHub CLI](https://cli.github.com/)를 설치하고 `gh auth login`으로 github.com에 로그인해야 한다. Backstage는 /opt/homebrew/bin/gh, /usr/local/bin/gh 및 PATH에 있는 gh 실행 파일을 사용한다. 계정 접근이 없어도 로컬 앱 관리는 가능하다.
 
 - 창을 열거나 새로고침 단추를 누르면 각 저장소에서 최근 릴리스 30개 중 첫 번째 정식 버전을 확인한다. 태그는 v버전, 첨부 파일은 앱이름-버전-arm64.zip 형식이다.
 - ‘설치’는 /Applications/Backstage에 배포본을 만든다. 같은 앱이 이미 /Applications/Backstage, ~/Applications, /Applications 중 한 곳에 있으면 그 순서로 찾은 위치를 대상으로 삼는다. 개발 빌드만 있는 앱은 카드의 ‘···’ 메뉴에서 배포본을 따로 설치한다.
