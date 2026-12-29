@@ -22,6 +22,49 @@ struct ReleaseTests {
         #expect(selected() == user)
     }
 
+    @Test func newInstallsUseTheSuiteFolder() throws {
+        let files = FileManager.default
+        let root = files.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? files.removeItem(at: root) }
+        let user = root.appending(path: "user"), system = root.appending(path: "system"), suite = system.appending(path: "Backstage")
+        func selected() -> URL { ReleaseInstall.installDirectory(for: product, user: user, system: system, suite: suite) }
+        #expect(selected() == suite)
+        try files.createDirectory(at: user.appending(path: product.id + ".app"), withIntermediateDirectories: true)
+        #expect(selected() == user)
+        try files.createDirectory(at: suite.appending(path: product.id + ".app"), withIntermediateDirectories: true)
+        #expect(selected() == suite)
+    }
+
+    @MainActor @Test func interruptedAppsReopen() async throws {
+        struct Broken: Error {}
+        var steps: [String] = []
+        func run(_ running: Bool = true, reopen: Bool = true, failing: String? = nil) async throws {
+            steps = []
+            func step(_ name: String) throws { steps.append(name); if name == failing { throw Broken() } }
+            try await Lifecycle.interrupt(running, reopen: reopen, stop: { try step("quit") }, start: { try step("open") }) {
+                try step("work")
+            }
+        }
+        try await run()
+        #expect(steps == ["quit", "work", "open"])
+        try await run(false)
+        #expect(steps == ["work"])
+        try await run(reopen: false)
+        #expect(steps == ["quit", "work"])
+        await #expect(throws: Broken.self) { try await run(reopen: false, failing: "work") }
+        #expect(steps == ["quit", "work", "open"])
+        await #expect(throws: Broken.self) { try await run(failing: "quit") }
+        #expect(steps == ["quit", "open"])
+        await #expect(throws: Lifecycle.RestartFailure.self) { try await run(failing: "open") }
+    }
+
+    @Test func downloadsMayStartWhileRunning() throws {
+        let dir = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().appending(path: UUID().uuidString)
+        let install = ReleaseInstall(product: product, applications: dir, isRunning: { _ in true })
+        try install.checkTarget(nil, whileRunning: true)
+        #expect(throws: ReleaseError.running) { try install.checkTarget(nil) }
+    }
+
     func response(_ name: String, checksum: String? = nil) -> Data {
         Data("""
         [{"tag_name":"v4.0","draft":true,"prerelease":false,"assets":[]},
@@ -92,6 +135,7 @@ struct ReleaseTests {
     @Test func installationSourceLabels() {
         let home = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Applications/Clipback.app")
         #expect(Installation(url: home, version: "1.0.1", build: "1").sourceLabel == "배포본")
+        #expect(Installation(url: URL(fileURLWithPath: "/Applications/Backstage/Clipback.app"), version: "1.0.1", build: "1").sourceLabel == "배포본")
         #expect(Installation(url: URL(fileURLWithPath: "/Applications/Clipback.app"), version: "1.0.1", build: "1").sourceLabel == "시스템")
         #expect(Installation(url: URL(fileURLWithPath: "/Volumes/MacExt/Projects/Clipback/dist/Clipback.app"), version: "1.0.1", build: "1").sourceLabel == "개발본")
         #expect(Installation(url: URL(fileURLWithPath: "/Volumes/MacExt/Projects/Bayback/dist/Development/Bayback.app"), version: "1.1", build: "2").sourceLabel == "개발본")

@@ -37,6 +37,7 @@ struct Installation: Equatable, Sendable {
         let path = url.standardizedFileURL.path
         let homeApps = FileManager.default.homeDirectoryForCurrentUser.appending(path: "Applications").standardizedFileURL.path
         if path.hasPrefix(homeApps + "/") { return "배포본" }
+        if path.hasPrefix("/Applications/Backstage/") { return "배포본" }
         if path.hasPrefix("/Applications/") { return "시스템" }
         return nil
     }

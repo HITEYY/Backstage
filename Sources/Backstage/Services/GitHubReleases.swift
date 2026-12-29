@@ -50,7 +50,7 @@ enum ReleaseError: String, LocalizedError {
     case package = "버전, arm64 ZIP 또는 체크섬을 확인할 수 없습니다."
     case invalid = "앱의 버전, 서명 또는 Apple 공증을 확인할 수 없습니다."
     case changed = "설치 사본이 변경되었거나 관리 대상이 아닙니다. 다시 확인하세요."
-    case running = "같은 앱의 실행 중인 사본을 모두 종료하세요."
+    case running = "실행 중인 앱이 종료되지 않아 작업을 진행할 수 없습니다."
     case system = "이 앱은 더 최신 macOS가 필요합니다."
     var errorDescription: String? { rawValue }
 }
@@ -119,16 +119,18 @@ struct ReleaseInstall: Sendable {
         self.isRunning = isRunning
         self.applications = applications ?? Self.installDirectory(for: product,
             user: FileManager.default.homeDirectoryForCurrentUser.appending(path: "Applications"),
-            system: URL(filePath: "/Applications"))
+            system: URL(filePath: "/Applications"),
+            suite: URL(filePath: "/Applications/Backstage"))
     }
 
     // Follow a moved bundle. checkTarget still requires its original receipt before any mutation.
-    static func installDirectory(for product: Product, user: URL, system: URL) -> URL {
+    static func installDirectory(for product: Product, user: URL, system: URL, suite: URL? = nil) -> URL {
         let name = product.id + ".app"
         let files = FileManager.default
-        if !files.fileExists(atPath: user.appending(path: name).path),
-           files.fileExists(atPath: system.appending(path: name).path) { return system }
-        return user
+        if let suite, files.fileExists(atPath: suite.appending(path: name).path) { return suite }
+        if files.fileExists(atPath: user.appending(path: name).path) { return user }
+        if files.fileExists(atPath: system.appending(path: name).path) { return system }
+        return suite ?? user
     }
 
     var target: URL { applications.appending(path: product.id + ".app") }
@@ -149,7 +151,8 @@ struct ReleaseInstall: Sendable {
         return Receipt(version: install.version, signature: signature, inode: inode.uint64Value)
     }
 
-    func checkTarget(_ old: Receipt?) throws {
+    // A download may start while the app runs. Replacing or removing the bundle may not.
+    func checkTarget(_ old: Receipt?, whileRunning: Bool = false) throws {
         guard Product.catalog.contains(product),
               applications.standardizedFileURL.path == applications.resolvingSymlinksInPath().path,
               (try? applications.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) != true
@@ -157,7 +160,7 @@ struct ReleaseInstall: Sendable {
         if let old {
             guard try validate(target) == old else { throw ReleaseError.changed }
         } else if FileManager.default.fileExists(atPath: target.path) { throw ReleaseError.changed }
-        guard let id = product.bundleID, !isRunning(id)
+        guard let id = product.bundleID, whileRunning || !isRunning(id)
         else { throw ReleaseError.running }
     }
 
@@ -182,15 +185,29 @@ struct ReleaseInstall: Sendable {
         return receipt
     }
 
+    struct Staged: Sendable {
+        let work: URL
+        let app: URL
+        let receipt: Receipt
+    }
+
     func install(_ release: SuiteRelease, replacing old: Receipt?) throws -> Receipt {
+        let staged = try stage(release, replacing: old)
+        defer { discard(staged) }
+        return try swap(staged, replacing: old)
+    }
+
+    // Downloads and verifies without touching the installed copy, so the app can keep running.
+    func stage(_ release: SuiteRelease, replacing old: Receipt?) throws -> Staged {
         let fm = FileManager.default
-        try checkTarget(old)
+        try checkTarget(old, whileRunning: true)
         if let old, !release.isNewer(than: old.version) { throw ReleaseError.changed }
         try fm.createDirectory(at: applications, withIntermediateDirectories: true)
-        try checkTarget(old)
+        try checkTarget(old, whileRunning: true)
         let work = applications.appending(path: ".backstage-" + UUID().uuidString)
         try fm.createDirectory(at: work, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
-        defer { try? fm.removeItem(at: work) }
+        var ready = false
+        defer { if !ready { try? fm.removeItem(at: work) } }
         let zip = work.appending(path: "package.zip")
         try Data().write(to: zip)
         let handle = try FileHandle(forWritingTo: zip)
@@ -202,11 +219,20 @@ struct ReleaseInstall: Sendable {
         let unpacked = work.appending(path: "unpacked")
         try fm.createDirectory(at: unpacked, withIntermediateDirectories: false)
         _ = try GitHubReleases.run("/usr/bin/tar", ["-xf",zip.path,"-C",unpacked.path])
-        let staged = unpacked.appending(path: target.lastPathComponent)
-        let receipt = try verifyDistribution(staged, version: release.version)
-        try checkTarget(old)
-        let flag = old == nil ? RENAME_EXCL : RENAME_SWAP
-        guard renamex_np(staged.path, target.path, UInt32(flag)) == 0 else { throw ReleaseError.changed }
-        return receipt
+        let app = unpacked.appending(path: target.lastPathComponent)
+        let receipt = try verifyDistribution(app, version: release.version)
+        ready = true
+        return Staged(work: work, app: app, receipt: receipt)
     }
+
+    func swap(_ staged: Staged, replacing old: Receipt?) throws -> Receipt {
+        try checkTarget(old)
+        guard try validate(staged.app) == staged.receipt else { throw ReleaseError.changed }
+        let flag = old == nil ? RENAME_EXCL : RENAME_SWAP
+        guard renamex_np(staged.app.path, target.path, UInt32(flag)) == 0 else { throw ReleaseError.changed }
+        return staged.receipt
+    }
+
+    // After a swap this also deletes the replaced version, which now sits in the work folder.
+    func discard(_ staged: Staged) { try? FileManager.default.removeItem(at: staged.work) }
 }
