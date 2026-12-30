@@ -106,14 +106,16 @@ final class Portal {
             .sink { [weak self] _ in Task { @MainActor in await self?.refresh() } }
     }
 
-    func refresh() async {
+    func refresh(forceCatalog: Bool = false) async {
         scanID += 1
         let current = scanID
+        _ = await RemoteCatalog.refresh(force: forceCatalog)
+        let catalog = Product.catalog
         let installations = await Task.detached(priority: .utility) {
-            Product.catalog.map(Discovery.scan)
+            catalog.map(Discovery.scan)
         }.value
         guard current == scanID else { return }
-        let updated = zip(Product.catalog, installations).map { product, installation in
+        let updated = zip(catalog, installations).map { product, installation in
             let apps = Lifecycle.running(product)
             let active = apps.first?.bundleURL ?? apps.first?.executableURL
             return Entry(product: product, installation: installation, pids: apps.map(\.processIdentifier),

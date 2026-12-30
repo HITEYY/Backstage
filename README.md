@@ -1,4 +1,4 @@
-# Backstage 0.9.1
+# Backstage 0.9.2
 
 독립 실행형 Back 앱을 관리하는 9개 언어를 지원하는 macOS 포털. [개발 계획](docs/Roadmap.md) · [협업 검토](docs/Collaboration.md)
 
@@ -6,7 +6,7 @@
 
 [GitHub Releases](https://github.com/stormixus/Backstage/releases)에서 Apple Silicon용 DMG를 열고 Backstage를 응용 프로그램 폴더로 옮긴다. macOS 27 이상에서 실행한다. 개별 Back 앱은 포함하지 않는다.
 
-**[0.9.1 DMG 다운로드](https://github.com/stormixus/Backstage/releases/download/v0.9.1/Backstage-0.9.1-arm64.dmg)** · 기존 배포본의 창 하단에서도 새 버전을 확인할 수 있다.
+**[0.9.2 DMG 다운로드](https://github.com/stormixus/Backstage/releases/download/v0.9.2/Backstage-0.9.2-arm64.dmg)** · 기존 배포본의 창 하단에서도 새 버전을 확인할 수 있다.
 
 - 기존 로컬 빌드에는 피드가 없어 배포본을 처음 한 번 직접 설치해야 한다. 배포본의 창 하단에서 ‘Backstage 업데이트 확인…’을 선택한다. 자동 다운로드는 꺼져 있다.
 - 설정(⌘,)에서 ‘로그인 시 Backstage 실행’을 켠다. 등록된 상태와 마지막으로 macOS에서 로그인 실행 이벤트를 받은 시각이 따로 표시된다. 다른 앱의 로그인 설정은 변경하지 않는다.

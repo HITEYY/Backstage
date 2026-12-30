@@ -1,26 +1,45 @@
 import Foundation
+import os
 
 struct Product: Hashable, Identifiable, Sendable {
     let id: String
     let bundleID: String?
     private let categoryKey: String
     private let summaryKey: String
-    var category: String { tr(categoryKey) }
-    var summary: String { tr(summaryKey) }
+    private let localizedCategories: [String: String]?
+    private let localizedSummaries: [String: String]?
 
-    init(id: String, bundleID: String?, category: String, summary: String) {
+    var category: String {
+        localizedCategories?[PortalStrings.language] ?? tr(categoryKey)
+    }
+
+    var summary: String {
+        localizedSummaries?[PortalStrings.language] ?? tr(summaryKey)
+    }
+
+    init(
+        id: String,
+        bundleID: String?,
+        category: String,
+        summary: String,
+        localizedCategories: [String: String]? = nil,
+        localizedSummaries: [String: String]? = nil
+    ) {
         self.id = id
         self.bundleID = bundleID
         self.categoryKey = category
         self.summaryKey = summary
+        self.localizedCategories = localizedCategories
+        self.localizedSummaries = localizedSummaries
     }
 
     var searchTerms: [String] {
         [id, category, summary, categoryKey, summaryKey,
-         PortalStrings.text(categoryKey, language: "en"), PortalStrings.text(summaryKey, language: "en")]
+         localizedCategories?["en"] ?? PortalStrings.text(categoryKey, language: "en"),
+         localizedSummaries?["en"] ?? PortalStrings.text(summaryKey, language: "en")]
     }
 
-    static let catalog = [
+    static let builtInCatalog = [
         Product(id: "Clipback", bundleID: "com.clipback.local.mac", category: "클립보드", summary: "복사한 내용을 기록하고 이전 항목을 찾아 다시 붙여넣습니다."),
         Product(id: "Snapback", bundleID: "app.snapback.capture", category: "화면 캡처 · OCR", summary: "화면을 캡처하고 이미지에서 텍스트를 추출합니다."),
         Product(id: "Folderback", bundleID: "com.folderback.app", category: "Finder · 파일 관리", summary: "Finder와 파일 대화상자에서 자주 쓰는 폴더에 빠르게 접근합니다."),
@@ -37,6 +56,16 @@ struct Product: Hashable, Identifiable, Sendable {
         Product(id: "Gridback", bundleID: "local.gridback.desktop", category: "창 정렬", summary: "단축키로 창을 2분할·4분할·3분할로 정렬하고 다른 디스플레이로 옮깁니다."),
         Product(id: "Speakback", bundleID: "local.speakback.desktop", category: "음성 받아쓰기", summary: "전역 단축키로 음성을 녹음해 온디바이스 또는 Whisper API로 텍스트 변환하고 붙여넣습니다.")
     ]
+
+    private static let catalogStore = OSAllocatedUnfairLock(initialState: RemoteCatalog.loadCached(into: builtInCatalog))
+
+    static var catalog: [Product] {
+        catalogStore.withLock { $0 }
+    }
+
+    static func updateCatalog(_ products: [Product]) {
+        catalogStore.withLock { $0 = products }
+    }
 }
 
 struct Installation: Equatable, Sendable {

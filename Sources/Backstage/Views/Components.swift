@@ -30,9 +30,11 @@ struct AppIcon: View {
                    let installed = try? Data(contentsOf: file) {
                     return installed
                 }
-                guard let fallback = Bundle.main.url(forResource: id, withExtension: "png", subdirectory: "AppIcons")
-                else { return nil }
-                return try? Data(contentsOf: fallback)
+                if let fallback = Bundle.main.url(forResource: id, withExtension: "png", subdirectory: "AppIcons"),
+                   let bundled = try? Data(contentsOf: fallback) {
+                    return bundled
+                }
+                return await RemoteCatalog.fetchIcon(for: id)
             }.value
             if !Task.isCancelled, let data { icon = NSImage(data: data) }
         }

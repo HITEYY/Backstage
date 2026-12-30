@@ -13,11 +13,7 @@ SITE = ROOT / 'website'
 LANGS = 'ko en ja zh-Hans zh-Hant de fr es ru'.split()
 
 
-def products():
-    source = (MODELS / 'Product.swift').read_text()
-    entries = re.findall(r'Product\(\s*id:\s*"([A-Za-z0-9_-]+)"[^;]*?summary:\s*"([^"]+)"\s*\)', source)
-    if not entries or len(entries) != len(re.findall(r'Product\(\s*id:', source)) or len(dict(entries)) != len(entries):
-        raise ValueError('Check Product.catalog for duplicate IDs or missing localized summaries.')
+def _parse_rows():
     rows = {}
     for line in (MODELS / 'PortalStringsTable.swift').read_text().splitlines():
         if not line.startswith('//') and '|' in line:
@@ -27,11 +23,38 @@ def products():
             if cells[0] in rows:
                 raise ValueError(f'Duplicate translation: {cells[0]}')
             rows[cells[0]] = dict(zip(LANGS, cells))
-    categories = re.findall(r'category:\s*"([^"]+)"', source)
-    for key in categories:
-        if not all(rows.get(key, {}).get(lang, '').strip() for lang in LANGS):
-            raise ValueError(f'Missing category translation: {key}')
-    return {name: rows.get(key, {'ko': key}) for name, key in entries}
+    return rows
+
+
+def catalog_items():
+    source = (MODELS / 'Product.swift').read_text()
+    pattern = re.compile(
+        r'Product\(\s*id:\s*"([A-Za-z0-9_-]+)"\s*,\s*bundleID:\s*(?:"([^"]+)"|nil)\s*,\s*category:\s*"([^"]+)"\s*,\s*summary:\s*"([^"]+)"\s*\)'
+    )
+    entries = pattern.findall(source)
+    if not entries or len(entries) != len(re.findall(r'Product\(\s*id:', source)):
+        raise ValueError('Check Product.catalog for malformed entries or missing localized summaries.')
+    ids = [e[0] for e in entries]
+    if len(set(ids)) != len(ids):
+        raise ValueError('Check Product.catalog for duplicate IDs or missing localized summaries.')
+    rows = _parse_rows()
+    items = []
+    for name, bundle_id, category, summary in entries:
+        if not all(rows.get(category, {}).get(lang, '').strip() for lang in LANGS):
+            raise ValueError(f'Missing category translation: {category}')
+        items.append({
+            'id': name,
+            'bundleID': bundle_id or None,
+            'category': category,
+            'summary': summary,
+            'categories': rows.get(category, {'ko': category}),
+            'summaries': rows.get(summary, {'ko': summary}),
+        })
+    return items
+
+
+def products():
+    return {item['id']: item['summaries'] for item in catalog_items()}
 
 
 def icon(name):
@@ -50,7 +73,8 @@ def icon(name):
 
 
 def build(archive=None):
-    descriptions = products()
+    items = catalog_items()
+    descriptions = {item['id']: item['summaries'] for item in items}
     assets = ['index.html', 'style.css', 'site.js', 'anton.woff2', 'anton-license.txt',
               'icons/Backstage.webp', 'catalog.json', 'descriptions.json']
     for name, entry in descriptions.items():
@@ -62,7 +86,7 @@ def build(archive=None):
                 print('Missing translation:', name, lang)
     version = re.search(r'<key>CFBundleShortVersionString</key><string>(\d+\.\d+\.\d+)</string>',
                         (ROOT / 'script/build_and_run.sh').read_text())[1]
-    catalog = dict(version=version, apps=list(descriptions))
+    catalog = dict(version=version, apps=list(descriptions), items=items)
     for file, data in [('catalog', catalog), ('descriptions', descriptions)]:
         (SITE / (file + '.json')).write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
     if archive:

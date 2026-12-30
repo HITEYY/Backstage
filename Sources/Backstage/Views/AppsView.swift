@@ -61,7 +61,7 @@ struct AppsView: View {
             .disabled(board.batchRunning)
         }
         Button {
-            Task { await portal.refresh(); await board.check(portal.entries.map(\.product)) }
+            Task { await portal.refresh(forceCatalog: true); await board.check(portal.entries.map(\.product)) }
         } label: {
             if board.checking { ProgressView().controlSize(.small) }
             else { Image(systemName: "arrow.clockwise") }
