@@ -29,6 +29,8 @@ codesign --verify --strict --deep "$app/Contents/Frameworks/Sparkle.framework"
 mkdir -p "$app/Contents/"{MacOS,Resources} .build/Icon.iconset
 install -m 755 "$(swift build -c release --show-bin-path)/Backstage" "$bin"
 cp "$sparkle/LICENSE" "$app/Contents/Resources/Sparkle-LICENSE"
+mkdir -p "$app/Contents/Resources/AppIcons"
+cp Resources/AppIcons/*.png "$app/Contents/Resources/AppIcons/"
 swift script/Icon.swift .build/Icon.iconset
 iconutil -c icns .build/Icon.iconset -o "$app/Contents/Resources/Icon.icns"
 cat > "$app/Contents/Info.plist" <<'PLIST'

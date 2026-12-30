@@ -18,15 +18,21 @@ struct AppIcon: View {
         }.frame(width: size, height: size).accessibilityHidden(true)
         .task(id: entry.installation) {
             icon = nil
-            guard let url = entry.installation?.url else { return }
+            let url = entry.installation?.url
+            let id = entry.id
             // Avoid synchronous Launch Services registration on the main thread.
             let data = await Task.detached(priority: .utility) { () -> Data? in
-                guard let bundle = Bundle(url: url),
-                      let name = bundle.object(forInfoDictionaryKey: "CFBundleIconFile") as? String,
-                      !name.contains("/"),
-                      let file = bundle.url(forResource: name, withExtension: name.hasSuffix(".icns") ? nil : "icns")
+                if let url,
+                   let bundle = Bundle(url: url),
+                   let name = bundle.object(forInfoDictionaryKey: "CFBundleIconFile") as? String,
+                   !name.contains("/"),
+                   let file = bundle.url(forResource: name, withExtension: name.hasSuffix(".icns") ? nil : "icns"),
+                   let installed = try? Data(contentsOf: file) {
+                    return installed
+                }
+                guard let fallback = Bundle.main.url(forResource: id, withExtension: "png", subdirectory: "AppIcons")
                 else { return nil }
-                return try? Data(contentsOf: file)
+                return try? Data(contentsOf: fallback)
             }.value
             if !Task.isCancelled, let data { icon = NSImage(data: data) }
         }
