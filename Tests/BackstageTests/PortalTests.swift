@@ -11,7 +11,8 @@ struct PortalTests {
             #expect(Product.catalog.first { $0.id == name }?.bundleID == bundleID)
         }
         for (name, id) in ["Notchback": "app.notchback.desktop", "Bayback": "com.bayback.desktop",
-                           "Widgetback": "local.widgetback.Widgetback", "Flowback": "local.flowback.desktop"] {
+                           "Widgetback": "local.widgetback.Widgetback", "Flowback": "local.flowback.desktop",
+                           "MailBack": "local.mailback.desktop"] {
             #expect(Product.catalog.first { $0.id == name }?.bundleID == id)
         }
         #expect(Entry(product: clip, pids: [1]).status == .running)

@@ -38,6 +38,8 @@ Finder와 파일 대화상자에서 자주 쓰는 폴더에 빠르게 접근합�
 출력·입력 장치, 앱별 볼륨, 샘플레이트와 EQ를 메뉴 막대에서 제어합니다.|Adjust audio devices, app volume and EQ.|オーディオ機器、アプリ別の音量、EQを調整します。|调整音频设备、各应用音量和均衡器。|調整音訊裝置、各 App 音量和等化器。|Audiogeräte, App-Lautstärke und EQ einstellen.|Réglez les périphériques audio, le volume par app et l’égaliseur.|Ajusta los dispositivos de audio, el volumen por app y el ecualizador.|Управление аудиоустройствами, громкостью приложений и эквалайзером.
 프로젝트|Projects|プロジェクト|项目|專案|Projekte|Projets|Proyectos|Проекты
 하던 프로젝트의 다음 할 일을 보고, 필요한 앱과 파일, 주소를 한 번에 엽니다.|Reopen project files, links and apps together.|プロジェクトのファイル、リンク、アプリをまとめて開きます。|同时打开项目文件、链接和应用。|同時開啟專案檔案、連結和 App。|Projektdateien, Links und Apps zusammen öffnen.|Ouvrez ensemble les fichiers, liens et apps d’un projet.|Abre los archivos, enlaces y apps de un proyecto a la vez.|Совместный запуск файлов, ссылок и приложений проекта.
+메일|Mail|メール|邮件|郵件|E-Mail|E-mail|Correo|Почта
+계정별 메일을 확인하고, AI 분류·요약과 선택한 메일의 읽기 전용 공유를 지원합니다.|Read mail across accounts with AI sorting, summaries and read-only sharing.|アカウント別にメールを確認し、AIの分類・要約と選択メールの読み取り専用共有に対応します。|按账户查看邮件，支持 AI 分类、摘要和所选邮件的只读共享。|依帳號檢視郵件，支援 AI 分類、摘要與所選郵件的唯讀共用。|E-Mails nach Konto lesen, mit KI-Sortierung, Zusammenfassungen und schreibgeschützter Freigabe.|Consultez vos e-mails par compte avec tri et résumé IA, et partage en lecture seule.|Consulta el correo por cuenta con clasificación y resúmenes por IA y uso compartido de solo lectura.|Почта по аккаунтам с ИИ-сортировкой, сводками и доступом только для чтения.
 개발본|Development|開発版|开发版|開發版|Entwicklung|Développement|Desarrollo|Сборка для разработки
 배포본|Release|配布版|发行版|發行版|Release|Version publiée|Versión publicada|Релиз
 시스템|System|システム|系统|系統|System|Système|Sistema|Система
