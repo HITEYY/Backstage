@@ -1,14 +1,14 @@
 {
   "Clipback": {
     "ko": "복사한 내용을 기록하고 이전 항목을 찾아 다시 붙여넣습니다.",
-    "en": "Find and paste earlier clipboard items.",
-    "ja": "以前コピーした内容を検索して貼り付けます。",
-    "zh-Hans": "查找并粘贴以前复制的内容。",
-    "zh-Hant": "尋找並貼上先前拷貝的內容。",
-    "de": "Frühere Einträge der Zwischenablage finden und einfügen.",
-    "fr": "Retrouvez et collez des éléments copiés auparavant.",
-    "es": "Busca y pega elementos copiados anteriormente.",
-    "ru": "Поиск и вставка из истории буфера обмена."
+    "en": "Keeps a history of what you copy so you can find and paste it again.",
+    "ja": "コピーした内容を記録し、以前の項目を探して再度ペーストします。",
+    "zh-Hans": "记录拷贝的内容，查找并再次粘贴以前的项目。",
+    "zh-Hant": "記錄拷貝的內容，尋找並再次貼上先前的項目。",
+    "de": "Merkt sich Kopiertes, damit du es wiederfinden und erneut einsetzen kannst.",
+    "fr": "Garde l’historique des copies pour les retrouver et les coller à nouveau.",
+    "es": "Guarda lo que copias para encontrarlo y pegarlo de nuevo.",
+    "ru": "Запоминает скопированное, чтобы его можно было найти и вставить снова."
   },
   "Snapback": {
     "ko": "화면을 캡처하고 이미지에서 텍스트를 추출합니다.",
@@ -26,7 +26,7 @@
     "en": "Jump to favorite folders in Finder and file dialogs.",
     "ja": "Finderやファイル選択画面でよく使うフォルダに移動します。",
     "zh-Hans": "在访达和文件对话框中快速打开常用文件夹。",
-    "zh-Hant": "在 Finder 和檔案對話框中快速開啟常用檔案夾。",
+    "zh-Hant": "在 Finder 和檔案對話框中快速開啟常用資料夾。",
     "de": "Häufig genutzte Ordner im Finder und in Dateidialogen öffnen.",
     "fr": "Accédez à vos dossiers favoris dans le Finder et les fenêtres de sélection.",
     "es": "Accede a tus carpetas favoritas en Finder y en los cuadros de diálogo.",
@@ -34,25 +34,25 @@
   },
   "Tuckback": {
     "ko": "메뉴 막대 아이콘을 정리하고 필요한 항목만 표시합니다.",
-    "en": "Choose which menu bar icons to show.",
-    "ja": "メニューバーのアイコンを整理します。",
-    "zh-Hans": "选择要显示的菜单栏图标。",
-    "zh-Hant": "選擇要顯示的選單列圖示。",
-    "de": "Symbole in der Menüleiste ein- und ausblenden.",
-    "fr": "Choisissez les icônes de la barre des menus.",
-    "es": "Elige los iconos de la barra de menús.",
-    "ru": "Выбор значков в строке меню."
+    "en": "Tidies the menu bar and shows only the icons you need.",
+    "ja": "メニューバーのアイコンを整理し、必要な項目だけを表示します。",
+    "zh-Hans": "整理菜单栏图标，仅显示需要的项目。",
+    "zh-Hant": "整理選單列圖像，只顯示需要的項目。",
+    "de": "Räumt die Menüleiste auf und zeigt nur die benötigten Symbole.",
+    "fr": "Range la barre des menus et n’affiche que les icônes utiles.",
+    "es": "Ordena la barra de menús y muestra solo los iconos necesarios.",
+    "ru": "Наводит порядок в строке меню и показывает только нужные значки."
   },
   "Notchback": {
     "ko": "노치 주변에서 파일을 임시 보관하고 위젯을 확인합니다.",
-    "en": "Keep files and widgets by the notch.",
-    "ja": "ノッチにファイルを一時保存し、ウィジェットを表示します。",
-    "zh-Hans": "在刘海区域暂存文件、查看小组件。",
-    "zh-Hant": "在瀏海區暫存檔案、查看小工具。",
-    "de": "Dateien und Widgets an der Kameraaussparung ablegen.",
-    "fr": "Gardez fichiers et widgets près de l’encoche.",
-    "es": "Guarda archivos y widgets junto a la cámara.",
-    "ru": "Файлы и виджеты рядом с вырезом экрана."
+    "en": "Holds files temporarily and shows widgets around the notch.",
+    "ja": "ノッチの周りにファイルを一時的に置き、ウィジェットを確認します。",
+    "zh-Hans": "在刘海周围暂存文件、查看小组件。",
+    "zh-Hant": "在瀏海周圍暫存檔案、查看小工具。",
+    "de": "Legt Dateien vorübergehend an der Notch ab und zeigt Widgets.",
+    "fr": "Garde temporairement des fichiers et affiche des widgets autour de l’encoche.",
+    "es": "Guarda archivos temporalmente y muestra widgets alrededor del notch.",
+    "ru": "Временно хранит файлы и показывает виджеты у выреза экрана."
   },
   "Popback": {
     "ko": "텍스트를 선택하면 바로 사용할 수 있는 작업 메뉴를 표시합니다.",
@@ -130,5 +130,16 @@
     "fr": "Ouvrez ensemble les fichiers, liens et apps d’un projet.",
     "es": "Abre los archivos, enlaces y apps de un proyecto a la vez.",
     "ru": "Совместный запуск файлов, ссылок и приложений проекта."
+  },
+  "MailBack": {
+    "ko": "계정별 메일을 확인하고, AI 분류·요약과 선택한 메일의 읽기 전용 공유를 지원합니다.",
+    "en": "Read mail across accounts with AI sorting, summaries and read-only sharing.",
+    "ja": "アカウント別にメールを確認し、AIの分類・要約と選択メールの読み取り専用共有に対応します。",
+    "zh-Hans": "按账户查看邮件，支持 AI 分类、摘要和所选邮件的只读共享。",
+    "zh-Hant": "依帳號檢視郵件，支援 AI 分類、摘要與所選郵件的唯讀共用。",
+    "de": "E-Mails nach Konto lesen, mit KI-Sortierung, Zusammenfassungen und schreibgeschützter Freigabe.",
+    "fr": "Consultez vos e-mails par compte avec tri et résumé IA, et partage en lecture seule.",
+    "es": "Consulta el correo por cuenta con clasificación y resúmenes por IA y uso compartido de solo lectura.",
+    "ru": "Почта по аккаунтам с ИИ-сортировкой, сводками и доступом только для чтения."
   }
 }
