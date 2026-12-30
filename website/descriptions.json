@@ -141,5 +141,27 @@
     "fr": "Consultez vos e-mails par compte avec tri et résumé IA, et partage en lecture seule.",
     "es": "Consulta el correo por cuenta con clasificación y resúmenes por IA y uso compartido de solo lectura.",
     "ru": "Почта по аккаунтам с ИИ-сортировкой, сводками и доступом только для чтения."
+  },
+  "Gridback": {
+    "ko": "단축키로 창을 2분할·4분할·3분할로 정렬하고 다른 디스플레이로 옮깁니다.",
+    "en": "Snap windows into halves, corners or thirds and move across displays with shortcuts.",
+    "ja": "ショートカットでウィンドウを分割整列し、別ディスプレイへ移動します。",
+    "zh-Hans": "使用快捷键将窗口分屏排列并移动到其他显示器。",
+    "zh-Hant": "使用快速鍵將視窗分割排列並移至其他顯示器。",
+    "de": "Fenster per Kürzel in Hälften, Ecken oder Drittel anordnen und zwischen Bildschirmen verschieben.",
+    "fr": "Organisez vos fenêtres par raccourcis et déplacez-les entre écrans.",
+    "es": "Alinea ventanas en mitades, esquinas o tercios y muévelas entre pantallas.",
+    "ru": "Размещайте окна по сетке и переносите их между экранами горячими клавишами."
+  },
+  "Speakback": {
+    "ko": "전역 단축키로 음성을 녹음해 온디바이스 또는 Whisper API로 텍스트 변환하고 붙여넣습니다.",
+    "en": "Record with a global hotkey, transcribe on-device or via Whisper API, and paste.",
+    "ja": "グローバルショートカットで録音し、オンデバイスやWhisper APIで変換・貼り付けします。",
+    "zh-Hans": "通过全局快捷键录音，在设备端或 Whisper API 转写并粘贴。",
+    "zh-Hant": "透過全域快速鍵錄音，於裝置端或 Whisper API 轉寫並貼上。",
+    "de": "Per globalem Kürzel aufnehmen, lokal oder per Whisper API transkribieren und einfügen.",
+    "fr": "Enregistrez par raccourci global, transcrivez en local ou via Whisper API, puis collez.",
+    "es": "Graba con un atajo global, transcribe en el dispositivo o con Whisper API y pega.",
+    "ru": "Записывайте по горячей клавише, распознавайте локально или через Whisper API и вставляйте текст."
   }
 }

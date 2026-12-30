@@ -33,7 +33,9 @@ struct Product: Hashable, Identifiable, Sendable {
         Product(id: "Shotback", bundleID: "local.shotback.desktop", category: "화면 유지", summary: "화면과 시스템이 잠들지 않도록 타이머와 안전장치로 제어합니다."),
         Product(id: "Soundback", bundleID: "local.soundback.desktop", category: "오디오 제어", summary: "출력·입력 장치, 앱별 볼륨, 샘플레이트와 EQ를 메뉴 막대에서 제어합니다."),
         Product(id: "Flowback", bundleID: "local.flowback.desktop", category: "프로젝트", summary: "하던 프로젝트의 다음 할 일을 보고, 필요한 앱과 파일, 주소를 한 번에 엽니다."),
-        Product(id: "MailBack", bundleID: "local.mailback.desktop", category: "메일", summary: "계정별 메일을 확인하고, AI 분류·요약과 선택한 메일의 읽기 전용 공유를 지원합니다.")
+        Product(id: "MailBack", bundleID: "local.mailback.desktop", category: "메일", summary: "계정별 메일을 확인하고, AI 분류·요약과 선택한 메일의 읽기 전용 공유를 지원합니다."),
+        Product(id: "Gridback", bundleID: "local.gridback.desktop", category: "창 정렬", summary: "단축키로 창을 2분할·4분할·3분할로 정렬하고 다른 디스플레이로 옮깁니다."),
+        Product(id: "Speakback", bundleID: "local.speakback.desktop", category: "음성 받아쓰기", summary: "전역 단축키로 음성을 녹음해 온디바이스 또는 Whisper API로 텍스트 변환하고 붙여넣습니다.")
     ]
 }
 
