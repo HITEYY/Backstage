@@ -17,7 +17,7 @@ python3 script/release.py dist/Backstage.app --previous 4 --archive dist/Backsta
 
 ## 배포 설정
 
-BACKSTAGE_FEED_URL과 BACKSTAGE_PUBLIC_KEY는 두 값 모두 제공할 때만 사용한다. 전자는 인증정보와 쿼리가 없는 HTTPS 앱캐스트 URL이며 후자는 Sparkle EdDSA 공개키의 Base64 값이다. BACKSTAGE_SIGN_IDENTITY에 배포 담당자가 선택한 Developer ID Application 서명 식별자를 지정하면 빌드 스크립트가 Sparkle 내장 도구와 프레임워크, 자체 XPC와 앱을 안쪽부터 서명하고 Hardened Runtime을 사용한다. 개인키는 인자나 저장소에 넣지 않는다. --build는 빌드 후 앱을 열지 않는다. 기존 dist 사본과 다른 경로의 앱은 종료하지 않는다.
+BACKSTAGE_FEED_URL과 BACKSTAGE_PUBLIC_KEY는 두 값 모두 제공할 때만 사용한다. 전자는 인증정보와 쿼리가 없는 HTTPS 앱캐스트 URL이며 후자는 Sparkle EdDSA 공개키의 Base64 값이다. BACKSTAGE_SIGN_IDENTITY에 배포 담당자가 선택한 Developer ID Application 서명 식별자를 지정하면 빌드 스크립트가 Sparkle 내장 도구와 프레임워크, 자체 XPC와 앱을 안쪽부터 서명하고 Hardened Runtime을 사용한다. 피드를 설정한 빌드는 Sparkle의 자동 확인을 켜고 자동 설치는 끈 상태를 기본값으로 쓴다. 사용자가 설정에서 바꾼 값이 우선한다. 개인키는 인자나 저장소에 넣지 않는다. --build는 빌드 후 앱을 열지 않는다. 기존 dist 사본과 다른 경로의 앱은 종료하지 않는다.
 
 공증과 티켓 부착을 별도로 마친 후 다음 명령으로 패키지를 검사한다.
 

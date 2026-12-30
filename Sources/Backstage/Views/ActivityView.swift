@@ -32,7 +32,7 @@ struct ActivityView: View {
                 Spacer()
                 Button(tr("기록 지우기…")) { clearing = true }.disabled(portal.history.isEmpty)
             }
-            Text(tr("확인 후 진행했거나 로그인 시 자동 실행한 최근 작업 20개를 표시합니다. Backstage를 종료하면 기록이 지워집니다."))
+            Text(tr("확인 후 진행했거나 자동으로 처리한 최근 작업 20개를 표시합니다. Backstage를 종료하면 기록이 지워집니다."))
                 .foregroundStyle(.secondary)
             if portal.history.isEmpty {
                 ContentUnavailableView(tr("아직 작업 기록이 없습니다"), systemImage: "clock")

@@ -4,6 +4,7 @@ import BackIPC
 
 struct PreferencesView: View {
     let portal: Portal
+    let board: ReleaseBoard
     @State private var draft = Preferences()
     @State private var message = ""
     @State private var restore: PortalBackup?
@@ -15,6 +16,8 @@ struct PreferencesView: View {
         VStack(spacing: 0) {
             Form {
                 LoginSettings()
+                UpdateSettings()
+                AppUpdateSettings(portal: portal, board: board)
                 Section(tr("포털")) {
                     Toggle(tr("VoiceOver로 외부 상태 변화 알림"), isOn: $draft.announce)
                     Picker(tr("상태 재확인 간격"), selection: $draft.refreshSeconds) {

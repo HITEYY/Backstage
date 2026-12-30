@@ -23,6 +23,10 @@ final class Portal {
 
     func clearHistory() { history.removeAll() }
 
+    func record(_ title: String, _ report: SuitePlan.Report) {
+        history = Array(([ActivityRecord(title: title, report: report)] + history).prefix(20))
+    }
+
     func retry(_ record: ActivityRecord) {
         guard !record.report.retryable.isEmpty else { return }
         request(.start, group: LaunchGroup(name: tr("미완료 앱"), members: record.report.retryable))
@@ -161,9 +165,7 @@ final class Portal {
                 progress?.item = tr("@ @ 중", target.entry.id, tr(action.rawValue))
                 try await Lifecycle.apply(target, action: action)
             }
-            let record = ActivityRecord(title: "\(plan.title) · \(tr(plan.action.rawValue))", report: report)
-            history.insert(record, at: 0)
-            history = Array(history.prefix(20))
+            record("\(plan.title) · \(tr(plan.action.rawValue))", report)
             await refresh()
             if plan.needsAlert(report, attended: attended) {
                 problem = report.text

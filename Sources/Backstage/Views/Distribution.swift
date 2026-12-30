@@ -7,14 +7,77 @@ import BackUI
 enum Updates {
     static let configured = Validation.feed(Bundle.main.infoDictionary ?? [:]) != nil
     static let controller = SPUStandardUpdaterController(startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)
-    static var started = false
+
+    // Scheduled checks run only after the updater starts. Starting it again does nothing.
+    static func start() {
+        guard configured else { return }
+        controller.startUpdater()
+    }
+
     static func check() {
         guard configured else { return }
-        if !started {
-            controller.startUpdater()
-            started = true
-        }
+        start()
         controller.checkForUpdates(nil)
+    }
+}
+
+struct UpdateSettings: View {
+    // Sparkle owns these values. Its update window can change them too, so read them back.
+    @State private var checks = false
+    @State private var installs = false
+    @State private var lastCheck: Date?
+
+    private func read() {
+        guard Updates.configured else { return }
+        let updater = Updates.controller.updater
+        checks = updater.automaticallyChecksForUpdates
+        installs = updater.automaticallyDownloadsUpdates
+        lastCheck = updater.lastUpdateCheckDate
+    }
+
+    var body: some View {
+        Section(tr("Backstage 업데이트")) {
+            if Updates.configured {
+                Toggle(tr("자동으로 업데이트 확인"), isOn: Binding(get: { checks }, set: { value in
+                    Updates.controller.updater.automaticallyChecksForUpdates = value
+                    read()
+                }))
+                Toggle(tr("자동으로 내려받아 설치"), isOn: Binding(get: { installs }, set: { value in
+                    Updates.controller.updater.automaticallyDownloadsUpdates = value
+                    read()
+                })).disabled(!checks)
+                LabeledContent(tr("마지막 업데이트 확인"), value: lastCheck?.formatted(date: .abbreviated, time: .shortened)
+                    ?? tr("아직 확인되지 않음"))
+                Button(tr("Backstage 업데이트 확인…"), action: Updates.check)
+                Text(tr("하루에 한 번 확인합니다. 자동 설치를 켜면 새 버전을 미리 내려받고 Backstage를 종료할 때 설치합니다."))
+                    .foregroundStyle(.secondary)
+            } else {
+                Text(tr("로컬 빌드에서는 자동 업데이트를 사용할 수 없습니다.")).foregroundStyle(.secondary)
+            }
+        }
+        .onAppear(perform: read)
+        .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in read() }
+    }
+}
+
+struct AppUpdateSettings: View {
+    let portal: Portal
+    let board: ReleaseBoard
+    @AppStorage(AutoUpdate.enabledKey) private var enabled = false
+    @AppStorage(AutoUpdate.runningKey) private var running = false
+
+    var body: some View {
+        Section(tr("앱 자동 업데이트")) {
+            Toggle(tr("Back 앱 자동 업데이트"), isOn: $enabled)
+            Toggle(tr("실행 중인 앱도 종료 후 업데이트"), isOn: $running).disabled(!enabled)
+            Text(tr("하루에 한 번, Backstage에서 설치한 배포본만 업데이트합니다. 결과는 기록 탭에 남습니다."))
+                .foregroundStyle(.secondary)
+            Text(tr("실행 중인 앱은 확인창 없이 종료한 뒤 다시 엽니다. 녹화나 파일 복사 같은 작업이 중단될 수 있습니다."))
+                .foregroundStyle(.secondary)
+        }
+        .onChange(of: enabled) {
+            if enabled { Task { await board.updateAutomatically(in: portal, force: true) } }
+        }
     }
 }
 

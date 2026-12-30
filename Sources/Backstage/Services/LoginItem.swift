@@ -81,6 +81,7 @@ struct LoginLocation: Equatable {
     static let key = "lastLoginLaunch"
     // Owned here so a login launch can start apps even when no window opens.
     let portal = Portal()
+    let board = ReleaseBoard()
 
     @discardableResult
     static func record(_ event: NSAppleEventDescriptor?, in defaults: UserDefaults, at date: Date) -> Bool {
@@ -94,6 +95,17 @@ struct LoginLocation: Equatable {
     func applicationDidFinishLaunching(_ notification: Notification) {
         if Self.record(NSAppleEventManager.shared().currentAppleEvent, in: .standard, at: Date()) {
             portal.startLoginGroup()
+        }
+        // The packaging check must not contact the feed or update apps.
+        guard !CommandLine.arguments.contains("--check-ipc") else { return }
+        Updates.start()
+        Task {
+            // Let the login group start first. The hourly check does nothing until a day has passed.
+            try? await Task.sleep(for: .seconds(60))
+            while !Task.isCancelled {
+                await board.updateAutomatically(in: portal)
+                try? await Task.sleep(for: .seconds(3600))
+            }
         }
     }
 }

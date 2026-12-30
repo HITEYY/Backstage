@@ -52,7 +52,7 @@ class SettingsTests(unittest.TestCase):
                                               BACKSTAGE_PUBLIC_KEY=base64.b64encode(bytes([1])*32).decode())):
                 release.configure(p)
             doc = plistlib.loads(p.read_bytes())
-            self.assertFalse(doc['SUEnableAutomaticChecks'])
+            self.assertTrue(doc['SUEnableAutomaticChecks'])
             self.assertFalse(doc['SUAutomaticallyUpdate'])
             for flag in ('SURequireSignedFeed','SURequireFeedBundleIdentifier','SUVerifyUpdateBeforeExtraction'):
                 self.assertTrue(doc[flag])

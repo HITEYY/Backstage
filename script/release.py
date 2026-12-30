@@ -39,7 +39,7 @@ def configure(path):
         return
     check_feed(url, key)
     info = plistlib.loads(path.read_bytes())
-    info.update(SUFeedURL=url, SUPublicEDKey=key, SUEnableAutomaticChecks=False,
+    info.update(SUFeedURL=url, SUPublicEDKey=key, SUEnableAutomaticChecks=True,
                 SUAutomaticallyUpdate=False, SURequireSignedFeed=True,
                 SURequireFeedBundleIdentifier=True, SUVerifyUpdateBeforeExtraction=True)
     path.write_bytes(plistlib.dumps(info))

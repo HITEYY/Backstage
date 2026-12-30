@@ -4,7 +4,7 @@ import Combine
 
 struct ContentView: View {
     @Bindable var portal: Portal
-    @State private var board = ReleaseBoard()
+    let board: ReleaseBoard
     @State private var tab = PortalTab.apps
     @State private var detail: String?
     @State private var query = ""

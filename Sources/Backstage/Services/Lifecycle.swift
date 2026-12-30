@@ -66,10 +66,11 @@ enum Lifecycle {
         }
     }
 
-    static func launch(_ product: Product, at url: URL) async throws {
+    static func launch(_ product: Product, at url: URL, activate: Bool = true) async throws {
         guard running(product).isEmpty, Discovery.inspect(url, for: product) != nil else { throw Failure.changed }
         let config = NSWorkspace.OpenConfiguration()
         config.createsNewApplicationInstance = false
+        config.activates = activate
         let request = LaunchRequest()
         let app = try await withCheckedThrowingContinuation { continuation in
             request.continuation = continuation
@@ -108,14 +109,14 @@ enum Lifecycle {
     }
 
     // Quits the app for the shortest time that work needs, then opens the copy that was running.
-    static func whileQuit(_ product: Product, prefer target: URL, reopen: Bool,
+    static func whileQuit(_ product: Product, prefer target: URL, reopen: Bool, activate: Bool = true,
                           _ work: () async throws -> Void) async throws {
         let copies = running(product).compactMap(\.bundleURL)
         let copy = copies.first { $0.standardizedFileURL.path == target.standardizedFileURL.path } ?? copies.first
         try await interrupt(copy != nil, reopen: reopen, stop: { try await terminateRunning(product) }, start: {
             // A refused or slow quit leaves the app running, so there is nothing to open.
             guard let copy, running(product).isEmpty else { return }
-            try await launch(product, at: copy)
+            try await launch(product, at: copy, activate: activate)
         }, work)
     }
 

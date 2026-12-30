@@ -130,24 +130,47 @@ final class ReleaseBoard {
     }
 
     // The app keeps running during the download and quits only for the swap.
+    // Without quitting, the swap itself refuses an app that is running.
     private func install(_ release: SuiteRelease, replacing old: ReleaseInstall.Receipt?,
-                         with copy: ReleaseInstall) async throws {
+                         with copy: ReleaseInstall, quitting: Bool = true, activate: Bool = true) async throws {
         let staged = try await Task.detached { try copy.stage(release, replacing: old) }.value
         defer { Task.detached { copy.discard(staged) } }
-        try await Lifecycle.whileQuit(copy.product, prefer: copy.target, reopen: true) {
+        func commit() async throws {
             let saved = try await Task.detached { try copy.swap(staged, replacing: old) }.value
             UserDefaults.standard.set(try JSONEncoder().encode(saved), forKey: copy.key)
             states[copy.product.id] = ReleaseRowState(release: release, receipt: saved, occupied: true)
         }
+        guard quitting else { return try await commit() }
+        try await Lifecycle.whileQuit(copy.product, prefer: copy.target, reopen: true, activate: activate, commit)
     }
 
-    func runBatch(_ targets: [Target], in portal: Portal) {
+    private func isIdle(_ portal: Portal) -> Bool {
+        !checking && !batchRunning && request == nil && !confirmBatch
+            && portal.progress == nil && portal.confirmation == nil
+    }
+
+    // An attempt that cannot finish the check leaves the date alone, so the next one tries again.
+    func updateAutomatically(in portal: Portal, force: Bool = false, defaults: UserDefaults = .standard) async {
+        guard force || AutoUpdate.due(in: defaults), isIdle(portal) else { return }
+        await portal.refresh()
+        let products = portal.entries.map(\.product)
+        await check(products)
+        guard defaults.bool(forKey: AutoUpdate.enabledKey), isIdle(portal), failures.count < products.count else { return }
+        defaults.set(Date(), forKey: AutoUpdate.dateKey)
+        let quitting = defaults.bool(forKey: AutoUpdate.runningKey)
+        let targets = self.targets(portal.entries, busy: portal.busy).filter {
+            quitting || Lifecycle.running($0.product).isEmpty
+        }
+        runBatch(targets, in: portal, automatic: true, quitting: quitting)
+    }
+
+    func runBatch(_ targets: [Target], in portal: Portal, automatic: Bool = false, quitting: Bool = true) {
         guard !batchRunning, !targets.isEmpty else { return }
         batchRunning = true
         message = tr("일괄 업데이트 준비 중…")
         Task {
             defer { batchRunning = false }
-            var done = 0
+            var done: [String] = []
             var failed: [String] = []
             var unopened: [String] = []
             for (index, target) in targets.enumerated() {
@@ -160,19 +183,28 @@ final class ReleaseBoard {
                 defer { portal.busy.remove(id) }
                 do {
                     message = tr("(@/@) @ @ 업데이트 중…", index + 1, targets.count, id, target.release.version)
-                    try await install(target.release, replacing: target.receipt, with: copy)
-                    done += 1
+                    try await install(target.release, replacing: target.receipt, with: copy,
+                                      quitting: quitting, activate: !automatic)
+                    done.append("\(id) \(target.receipt.version) → \(target.release.version)")
                 } catch let error as Lifecycle.RestartFailure {
-                    done += 1
+                    done.append("\(id) \(target.receipt.version) → \(target.release.version)")
                     unopened.append("\(id): \(error.localizedDescription)")
+                } catch ReleaseError.running where !quitting {
+                    // Opened during the download. Leave it for the next automatic update.
                 } catch {
                     failed.append(tr("@: 업데이트 실패 (@)", id, error.localizedDescription))
                 }
             }
             await portal.refresh()
-            let count = failed.isEmpty ? tr("일괄 업데이트 완료 (@개)", done) : tr("완료 @개 · 실패 @개", done, failed.count)
+            guard !done.isEmpty || !failed.isEmpty else { message = ""; return }
+            let count = failed.isEmpty ? tr("일괄 업데이트 완료 (@개)", done.count) : tr("완료 @개 · 실패 @개", done.count, failed.count)
             message = ([count] + failed + unopened).joined(separator: "\n")
-            if !failed.isEmpty || !unopened.isEmpty { portal.problem = message }
+            if automatic {
+                let text = ([count] + done + failed + unopened).joined(separator: "\n")
+                portal.record(tr("앱 자동 업데이트"), .init(text: text, failed: failed.count, cancelled: [], retryable: []))
+            }
+            // Automatic failures stay in the history, but an app left closed needs attention.
+            if !unopened.isEmpty || (!automatic && !failed.isEmpty) { portal.problem = message }
         }
     }
 }

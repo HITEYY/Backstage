@@ -16,7 +16,7 @@ struct BackstageApp: App {
     private var portal: Portal { launchObserver.portal }
     var body: some Scene {
         Window("Backstage", id: "portal") {
-            ContentView(portal: portal)
+            ContentView(portal: portal, board: launchObserver.board)
                 .task {
                     guard CommandLine.arguments.contains("--check-ipc") else { return }
                     let login = LoginSettings.description(LoginItem().status)
@@ -45,7 +45,7 @@ struct BackstageApp: App {
             }
         }
         Settings {
-            PreferencesView(portal: portal)
+            PreferencesView(portal: portal, board: launchObserver.board)
         }
     }
 }

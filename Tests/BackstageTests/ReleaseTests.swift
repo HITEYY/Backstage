@@ -145,6 +145,22 @@ struct ReleaseTests {
         #expect(Installation(url: URL(fileURLWithPath: "/tmp/Clipback.app"), version: "1.0.1", build: "1").sourceLabel == nil)
     }
 
+    @Test func automaticUpdatesRunOnceADay() throws {
+        let name = "AutoUpdateTests." + UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let now = Date()
+        #expect(!AutoUpdate.due(in: defaults, at: now))
+        defaults.set(true, forKey: AutoUpdate.enabledKey)
+        #expect(AutoUpdate.due(in: defaults, at: now))
+        for (age, due) in [(0.0, false), (86399, false), (86400, true), (-60, true)] {
+            defaults.set(now.addingTimeInterval(-age), forKey: AutoUpdate.dateKey)
+            #expect(AutoUpdate.due(in: defaults, at: now) == due)
+        }
+        defaults.set(false, forKey: AutoUpdate.enabledKey)
+        #expect(!AutoUpdate.due(in: defaults, at: now))
+    }
+
     @Test func locateGHFallsBackToAbsolutePathEntries() {
         let hit = GitHubReleases.locateGH(environment: ["PATH": "relative/bin:/custom/bin"], isExecutable: { $0 == "/custom/bin/gh" })
         #expect(hit == "/custom/bin/gh")
